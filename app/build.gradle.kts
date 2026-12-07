@@ -14,15 +14,16 @@ val hasReleaseSigning = releaseKeystorePath != null && releaseStorePassword != n
     releaseKeyAlias != null && releaseKeyPassword != null
 
 android {
-    namespace = "com.euthopiar"
+    namespace = "com.cinemo"
     compileSdk = 36
 
     defaultConfig {
+        // Preserve the published v1.7.6 install identity for an in-place update.
         applicationId = "com.cinemo"
         minSdk = 26
         targetSdk = 35
-        versionCode = 23
-        versionName = "1.7.6"
+        versionCode = 24
+        versionName = "1.7.7"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

@@ -1,6 +1,6 @@
 ### Hotfix Highlights
 
-- **Startup Stability & Android 13 Shader Fixes:** Fixed SkSL `float`/`half` type mismatches on Android 13 (`API 33`) GPUs, added safe fallbacks around `RuntimeShader`, `RenderEffect`, offscreen backdrop recording, and window blur attributes, and added R8 keep rules for Creator Gift models (`com.euthopiar.core.gifts.**`).
+- **Startup Stability & Android 13 Shader Fixes:** Fixed SkSL `float`/`half` type mismatches on Android 13 (`API 33`) GPUs, added safe fallbacks around `RuntimeShader`, `RenderEffect`, offscreen backdrop recording, and window blur attributes, and added R8 keep rules for Creator Gift models (`com.cinemo.core.gifts.**`).
 - **Smooth, Lighter Start Ignition:** Replaced the heavy full-screen fluted-glass pixel shader on Ignition's shimmering vertical lines with lightweight native-DPI hardware gradient lines that continue shimmering across the pitch-black backdrop alongside the overhead volumetric beam, while sharing wordmark geometry and deferring startup popups until ignition completes (leaving Liquid Glass untouched across the navbar, header, and Home).
 - **Google Sign-In Compatibility (Samsung One UI & Android 13+):** Moved Credential Manager calls onto `Dispatchers.Main`, switched primary sign-in to `GetSignInWithGoogleOption` (bypassing One-Tap cooldowns and disabled One-Tap toggles), added `GetGoogleIdOption` + Legacy Play Services `GoogleSignIn` intent fallbacks, added R8 keep rules for Credentials & Play Services Identity, and fixed `findActivity()` context unwrapping across Onboarding, Settings, and GiftBox.
 - **APK Size Fix (~11.45 MB Saved):** Re-encoded all 22 bundled `512x512` profile & supporter avatars from uncompressed PNGs (`12.20 MB`) to lossless-crisp RGBA WebP (`0.75 MB`), restoring release APK size back down to `~30 MB` alongside full R8 code & resource shrinking (`isMinifyEnabled = true`, `isShrinkResources = true`).
@@ -8,15 +8,15 @@
 
 ### Hotfix Highlights
 
-- **Startup Stability & Android 13 Shader Fixes:** Fixed SkSL `float`/`half` type mismatches on Android 13 (`API 33`) GPUs, added safe fallbacks around `RuntimeShader`, `RenderEffect`, offscreen backdrop recording, and window blur attributes, and added R8 keep rules for Creator Gift models (`com.euthopiar.core.gifts.**`).
+- **Startup Stability & Android 13 Shader Fixes:** Fixed SkSL `float`/`half` type mismatches on Android 13 (`API 33`) GPUs, added safe fallbacks around `RuntimeShader`, `RenderEffect`, offscreen backdrop recording, and window blur attributes, and added R8 keep rules for Creator Gift models (`com.cinemo.core.gifts.**`).
 - **Smooth, Lighter Start Ignition:** Halved initial wordmark path slicing, downsampled the non-glass fluted reveal shader to `0.5x`, and paused background Liquid Glass/Haze blurs, tilt sensors, Coil preloads, update checks, and notification permission prompts while the pitch-black ignition curtain is active — keeping the exact same visual sequence with dramatically lower startup frame compute.
 - **Google Sign-In Compatibility (Samsung One UI & Android 13+):** Moved Credential Manager calls onto `Dispatchers.Main`, switched primary sign-in to `GetSignInWithGoogleOption` (bypassing One-Tap cooldowns and disabled One-Tap toggles), added `GetGoogleIdOption` + Legacy Play Services `GoogleSignIn` intent fallbacks, added R8 keep rules for Credentials & Play Services Identity, and fixed `findActivity()` context unwrapping across Onboarding, Settings, and GiftBox.
 - **APK Size Fix (~11.45 MB Saved):** Re-encoded all 22 bundled `512x512` profile & supporter avatars from uncompressed PNGs (`12.20 MB`) to lossless-crisp RGBA WebP (`0.75 MB`), restoring release APK size back down to `~30 MB` alongside full R8 code & resource shrinking (`isMinifyEnabled = true`, `isShrinkResources = true`).
 ---
 
-![Euthopiar Mobile v1.7.0](https://raw.githubusercontent.com/TheARCreactorGUY/Euthopiar/main/screenshots/release_v1.7.0.jpg)
+![Cinemo Mobile v1.7.0](https://raw.githubusercontent.com/TheARCreactorGUY/Euthopiar/main/screenshots/release_v1.7.0.jpg)
 
-## Euthopiar v1.7.0
+## Cinemo v1.7.0
 
 ### Creator Gift Box, VIP Vault & BMAC Tiers
 - **Creator Gift Box & Secret Drops:** Unwrap exclusive creator gifts and redeem community drop codes synced cleanly to your Google account with signed receipt verification and clock-tamper protection.
@@ -27,15 +27,15 @@
 
 ### UI Polish, Performance & Bug Fixes
 - **Zero-Lag Blur Dismissal:** Fixed the legacy post-dismiss background blur delay when closing dropdowns, popups, and dialogs across the app.
-- **Warm-Start Black Screen Fix:** Eliminated black-screen flashes when resuming Euthopiar from recents or background.
+- **Warm-Start Black Screen Fix:** Eliminated black-screen flashes when resuming Cinemo from recents or background.
 - **Refreshed Profiles & Liquid Glass Refinement:** Added 8 redesigned default avatars, improved Profile Studio layout spacing, smooth item-removal physics, and TV Companion polish.
 ---
 
-## Euthopiar v1.6.0 Stable
+## Cinemo v1.6.0 Stable
 
 ### Ecosystem & TV Connect v2
 - **Persistent TV Connection:** Added foreground/background lifecycle awareness, Wi-Fi `NetworkCallback` detection, WebSocket generation fencing, and exponential auto-reconnect backoff (`RECONNECTING` state) with seamless DHCP IP-drift healing so TV pairing survives app switching and network drops.
-- **Triple-Layer LAN Discovery & QR Deep Link:** Upgraded TV discovery with `WifiManager.MulticastLock`, API 34+ `registerServiceInfoCallback`, serialized IPv4-first NSD resolution, UDP broadcast probing (`47832`), `/api/v1/info` verification, and `euthopiar-tv://pair` QR code pairing.
+- **Triple-Layer LAN Discovery & QR Deep Link:** Upgraded TV discovery with `WifiManager.MulticastLock`, API 34+ `registerServiceInfoCallback`, serialized IPv4-first NSD resolution, UDP broadcast probing (`47832`), `/api/v1/info` verification, and `cinemo-tv://pair` QR code pairing.
 - **Redesigned Remote & Series Episode Casting:** Added sculpted circular D-Pad with hold-repeat, gesture touchpad toggle, segmented volume rocker, 6-digit OTP PIN input, global dismissible Quick Remote Pill, live TV status in Settings, and direct per-episode `"Play on TV"` casting on Series/Anime details.
 
 ### Playback, Downloads & Search
@@ -53,7 +53,7 @@
 - Thanks to `@Kratosgado` for contributing PR #26 (onboarding `VerifyError` fix) and PR #31 (`Default stream quality` preference alignment) as well as highlighting global search latency improvements!
 ---
 
-# Euthopiar Mobile v1.4.0
+# Cinemo Mobile v1.4.0
 
 > Major visual, motion, and playback engine release introducing live AGSL **Liquid Glass**, calibrated **Apple Frosted Haze**, bespoke **12-pair navbar tab transitions**, and upgraded **plugin runtime metadata**.
 
@@ -80,7 +80,7 @@
 - **Upgrade Path:** Direct in-place OTA/APK upgrade over `v1.3.1-Stable` and earlier versions (same signing key, zero data loss)
 ---
 
-# Euthopiar Mobile v1.3.1-Stable
+# Cinemo Mobile v1.3.1-Stable
 
 > ⚡ **Urgent Performance & Cache Hotfix:** Fixes the severe poster, content row, and metadata loading slowdown introduced in `v1.3.0-Stable` and makes cold launches and page transitions dramatically faster.
 
@@ -90,7 +90,7 @@
 
 - **Fixed Live Disk Cache Corruption (`image_cache` & `http_cache`):** Automatic cache maintenance and manual cache clearing previously deleted individual files/folders directly inside Coil's `image_cache/` and OkHttp's `http_cache/` while their `DiskLruCache` journals were open in memory — causing cache misses and full network re-downloads on every page. Both stores are now exclusively managed through Coil 3 and OkHttp's official LRU & clear APIs, and Android/Room system artifacts (`euthopiar_database.lck`, `oat_primary/`) are strictly protected.
 - **Eliminated Cold-Start Disk & Sync Contention:** Deferred background cache maintenance (20s post-launch, 12-hour interval with O(1) fast-path skip) and cloud/tracker reconciliation until after Home catalog & posters finish hydrating, so startup I/O and network bandwidth go 100% to loading content.
-- **Preserved In-Memory Poster Cache Across Pages:** Removed aggressive `TRIM_MEMORY_RUNNING_LOW` bitmap cache wiping in `EuthopiarApp.onTrimMemory()`, keeping hot posters and backdrops cached in RAM when switching between Home, Details, Search, and Library.
+- **Preserved In-Memory Poster Cache Across Pages:** Removed aggressive `TRIM_MEMORY_RUNNING_LOW` bitmap cache wiping in `CinemoApp.onTrimMemory()`, keeping hot posters and backdrops cached in RAM when switching between Home, Details, Search, and Library.
 - **Single-Flight Zero-Reflection DNS-over-HTTPS (`DohDns`) & HTTP Cache Freshness Fix:** Added single-flight lookup coalescing (eliminating cold-start DNS thundering herds when dozens of posters & API calls resolve simultaneously), replaced Jackson reflection parsing with zero-reflection `kotlinx.serialization.json` (100% R8-safe), parallelized host prefetching at boot, and stripped upstream CloudFront `Age` / `Expires` headers in `ForceCacheInterceptor` so newly cached TMDB responses are genuinely fresh for 30 minutes instead of being treated as expired on arrival.
 - **Faster Home First-Paint:** Initial Home load now fetches core feeds + first 6 curated discovery rails in parallel with Stremio catalogs (bounded by a 5s startup ceiling so a slow third-party addon cannot stall launch), loading remaining rails smoothly as you scroll.
 
@@ -103,16 +103,16 @@
 - **Upgrade Path:** Direct in-place OTA/APK upgrade over `v1.3.0-Stable` and earlier versions (same signing key, zero data loss)
 ---
 
-# Euthopiar Mobile v1.3.0-Stable
+# Cinemo Mobile v1.3.0-Stable
 
-> 📺 **Euthopiar Android TV is now LIVE!** Pair your phone with the new 10-foot Android TV edition at **[TheARCreactorGUY/EuthopiarTV](https://github.com/TheARCreactorGUY/EuthopiarTV)** for instant playback handoff, live remote control, phone keyboard typing, and 1-tap addon/Debrid sync.
+> 📺 **Cinemo Android TV is now LIVE!** Pair your phone with the new 10-foot Android TV edition at **[TheARCreactorGUY/CinemoTV](https://github.com/TheARCreactorGUY/EuthopiarTV)** for instant playback handoff, live remote control, phone keyboard typing, and 1-tap addon/Debrid sync.
 
 ---
 
 ## ✨ New Features
 
-- **📺 Euthopiar TV Companion & Smart Hybrid Playback Handoff:**
-  - Auto-discover **Euthopiar Android TV** ([TheARCreactorGUY/EuthopiarTV](https://github.com/TheARCreactorGUY/EuthopiarTV)) over Wi-Fi via `_euthopiar._tcp.` mDNS or pair manually via IP + 6-digit PIN.
+- **📺 Cinemo TV Companion & Smart Hybrid Playback Handoff:**
+  - Auto-discover **Cinemo Android TV** ([TheARCreactorGUY/CinemoTV](https://github.com/TheARCreactorGUY/EuthopiarTV)) over Wi-Fi via `_cinemo._tcp.` mDNS or pair manually via IP + 6-digit PIN.
   - **"Play on TV"** directly from the Video Player Cast sheet or the Media Details action bar — hands off the active stream URL, HTTP headers, subtitle track, playback timestamp, and canonical media metadata while automatically stripping phone-local loopback streams so the TV resolves natively.
   - **Live TV Remote & Phone Keyboard:** Control playback (`-10s`, `Play/Pause`, `+10s`, `Prev/Next Episode`, `Stop`, `Volume`), navigate with a tactile D-pad, type into TV search/input fields from your phone keyboard, and push your Repositories, Stremio Addons, and Debrid API keys to your TV in one tap.
 - **📡 Direct DLNA / UPnP Smart TV Casting & Android 11+ External Players:**
@@ -142,7 +142,7 @@
 - **R8 Release Hardening:** Added explicit keep rules for all `@Serializable` sync, TV companion, and Room models in the R8-minified release build.
 ---
 
-# Euthopiar v1.2.0-Stable — Tablet & Landscape Overhaul, Persistent Batch Downloads & Sync Efficiency
+# Cinemo v1.2.0-Stable — Tablet & Landscape Overhaul, Persistent Batch Downloads & Sync Efficiency
 
 This release brings full horizontal, tablet, and foldable UI compatibility across every screen, persistent multi-episode batch downloading with redesigned frosted glass controls, tighter Supabase bandwidth optimization, and add-on/stream stability fixes.
 
@@ -176,15 +176,15 @@ This release brings full horizontal, tablet, and foldable UI compatibility acros
 
 | Property | Value |
 | :--- | :--- |
-| **Package (`applicationId`)** | `com.euthopiar` |
-| **File Name** | `Euthopiar-v1.2.0-Stable.apk` |
+| **Package (`applicationId`)** | `com.cinemo` |
+| **File Name** | `Cinemo-v1.2.0-Stable.apk` |
 | **File Size** | `30.57 MB` |
 | **SHA-256 Checksum** | `8CA7A85300DC6C05EE791A1BCE00490203B82C706A52A5BFE8BC06867227014F` |
 
 ---
 
 ## 📥 How to Install
-1. Download **`Euthopiar-v1.2.0-Stable.apk`** below.
+1. Download **`Cinemo-v1.2.0-Stable.apk`** below.
 2. Tap the downloaded file and select **Install** (allow *Install unknown apps* if prompted).
 3. Existing users on `v1.1.0-Stable` can install directly over the previous version—all local settings, watch history, playlists, and plugins are preserved.
 ---

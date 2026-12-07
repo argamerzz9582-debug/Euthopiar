@@ -74,7 +74,7 @@
 <body>
     <div class="container">
         <div class="spinner"></div>
-        <div class="logo">EUTHOPIAR</div>
+        <div class="logo">CINEMO</div>
         <h2>Authorizing Trakt.tv...</h2>
         <p>Connecting your account to Cinemo. If the app does not open automatically, tap the button below.</p>
         <a href="#" id="open-app-btn" class="btn">Open Cinemo</a>
@@ -83,7 +83,7 @@
     <script>
         // Forward query parameters (code, state) to Cinemo custom deep link scheme
         const searchParams = window.location.search;
-        const appDeepLink = "Euthopiar://auth/trakt" + searchParams;
+        const appDeepLink = "cinemo://auth/trakt" + searchParams;
         document.getElementById("open-app-btn").href = appDeepLink;
 
         // Auto-redirect to app
