@@ -21,8 +21,8 @@ android {
         applicationId = "com.cinemo"
         minSdk = 26
         targetSdk = 35
-        versionCode = 22
-        versionName = "1.7.5"
+        versionCode = 23
+        versionName = "1.7.6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -156,12 +156,6 @@ dependencies {
 
     // Android YouTube Player
     implementation(libs.youtube.player)
-
-    // Google Identity & Credentials
-    implementation(libs.androidx.credentials)
-    implementation(libs.androidx.credentials.play.services.auth)
-    implementation(libs.google.id)
-    implementation("com.google.android.gms:play-services-auth:20.7.0")
 
     // Testing
     testImplementation("junit:junit:4.13.2")

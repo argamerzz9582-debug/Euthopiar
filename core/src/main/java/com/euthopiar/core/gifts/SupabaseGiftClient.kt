@@ -260,7 +260,7 @@ class SupabaseGiftClient(
 
     private suspend fun buildAuthorizedRequest(builder: Request.Builder): Request.Builder {
         val token = tokenAuthenticator.getValidAccessToken()
-            ?: throw GiftApiException("GOOGLE_SIGNIN_REQUIRED", 401, "Google sign-in required")
+            ?: throw GiftApiException("GOOGLE_SIGNIN_REQUIRED", 401, "Account sign-in required")
         return builder
             .header("apikey", anonKey)
             .header("Authorization", "Bearer $token")

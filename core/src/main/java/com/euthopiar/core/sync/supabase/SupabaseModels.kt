@@ -51,13 +51,6 @@ data class SupabaseAuthUserResponse(
 )
 
 @Serializable
-data class SupabaseIdTokenRequest(
-    val provider: String = "google",
-    @SerialName("id_token") val idToken: String,
-    val nonce: String? = null
-)
-
-@Serializable
 data class SupabasePasswordAuthRequest(
     val email: String,
     val password: String

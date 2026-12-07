@@ -30,36 +30,6 @@ class SupabaseAuthClient(
     var serverClockSkewMs: Long = 0L
         private set
 
-    suspend fun signInWithGoogleIdToken(idToken: String, nonce: String? = null): Result<SupabaseSession> = withContext(Dispatchers.IO) {
-        try {
-            val reqBody = SupabaseIdTokenRequest(
-                provider = "google",
-                idToken = idToken,
-                nonce = nonce
-            )
-            val request = Request.Builder()
-                .url("$supabaseUrl/auth/v1/token?grant_type=id_token")
-                .header("apikey", anonKey)
-                .header("Content-Type", "application/json")
-                .post(json.encodeToString(reqBody).toRequestBody(jsonMediaType))
-                .build()
-
-            httpClient.newCall(request).execute().use { response ->
-                updateClockSkew(response.header("Date"))
-                if (!response.isSuccessful) {
-                    val err = response.body?.string() ?: ""
-                    return@withContext Result.failure(IOException("Google Sign-In failed [HTTP ${response.code}]: $err"))
-                }
-                val raw = response.body?.string() ?: ""
-                val tokenResp = json.decodeFromString<SupabaseAuthTokenResponse>(raw)
-                val session = mapToSession(tokenResp)
-                Result.success(session)
-            }
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
-    }
-
     suspend fun signInWithEmailPassword(email: String, password: String): Result<SupabaseSession> =
         authenticateWithEmailPassword(email, password, createAccount = false)
 

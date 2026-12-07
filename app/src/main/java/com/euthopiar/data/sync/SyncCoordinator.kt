@@ -4,7 +4,7 @@ import kotlinx.coroutines.sync.Mutex
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Shared cross-engine coordination primitives for Google Cloud (Supabase) and
+ * Shared cross-engine coordination primitives for Supabase Cloud and
  * third-party trackers (Trakt.tv / Simkl).
  *
  * Lock ordering (strict 2-level DAG, deadlock-free):
@@ -15,5 +15,5 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 object SyncCoordinator {
     val dataMutex = Mutex()
-    val isGoogleInitialRestoreActive = AtomicBoolean(false)
+    val isAccountInitialRestoreActive = AtomicBoolean(false)
 }

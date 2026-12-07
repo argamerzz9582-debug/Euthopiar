@@ -1,6 +1,5 @@
 package com.euthopiar.ui.settings.components
 
-import android.app.Activity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -15,7 +14,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -23,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Sync
@@ -39,7 +38,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -50,11 +48,11 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import com.euthopiar.R
 import com.euthopiar.data.preferences.PreferencesRepository
 import com.euthopiar.data.sync.supabase.SupabaseSyncManager
 import com.euthopiar.data.sync.supabase.SyncStatus
 import com.euthopiar.ui.components.EuthopiarGlassDialog
+import com.euthopiar.ui.components.EmailPasswordAuthDialog
 import com.euthopiar.ui.components.LocalSnackbarController
 import com.euthopiar.ui.theme.AppGlassTypography
 import com.euthopiar.ui.theme.AppTypography
@@ -66,17 +64,15 @@ import com.euthopiar.ui.theme.LocalReduceMotion
 import com.euthopiar.ui.theme.Motion
 import com.euthopiar.ui.theme.ShapeL
 import com.euthopiar.ui.theme.tabularNumbers
-import com.euthopiar.ui.util.findActivity
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 
 @Composable
-fun GoogleCloudAccountCard(
+fun EmailCloudAccountCard(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val activity = remember(context) { context.findActivity() }
     val haptic = LocalHapticFeedback.current
     val snackbarController = LocalSnackbarController.current
     val scope = rememberCoroutineScope()
@@ -103,6 +99,8 @@ fun GoogleCloudAccountCard(
     var isConnecting by remember { mutableStateOf(false) }
     var isExpanded by remember { mutableStateOf(false) }
     var showDisconnectDialog by remember { mutableStateOf(false) }
+    var showEmailAuthDialog by remember { mutableStateOf(false) }
+    var emailAuthError by remember { mutableStateOf<String?>(null) }
 
     // Only run pulse transition while actively syncing and motion is enabled (zero idle GPU work)
     val pulseAlpha = if (syncStatus == SyncStatus.SYNCING && !reduceMotion) {
@@ -168,7 +166,7 @@ fun GoogleCloudAccountCard(
                 .padding(Dimens.spacing16)
         ) {
             if (session == null) {
-            // Unlinked State: Connect Google Account Card
+            // Unlinked State: Email sign-in for cloud sync
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -185,9 +183,10 @@ fun GoogleCloudAccountCard(
                         ),
                     contentAlignment = Alignment.Center
                 ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_google_logo),
-                        contentDescription = "Google",
+                    Icon(
+                        imageVector = Icons.Outlined.Email,
+                        contentDescription = null,
+                        tint = EuthopiarColors.TextWhite96,
                         modifier = Modifier.size(Dimens.iconL)
                     )
                 }
@@ -198,7 +197,7 @@ fun GoogleCloudAccountCard(
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(
-                        text = "Google Cloud Sync",
+                        text = "Email Cloud Sync",
                         style = AppTypography.titleSmall.copy(
                             fontWeight = FontWeight.Medium,
                             color = EuthopiarColors.TextWhite96
@@ -224,20 +223,9 @@ fun GoogleCloudAccountCard(
                             enabled = !isConnecting,
                             scaleDown = EuthopiarMotionTokens.PressScaleLarge,
                             onClick = {
-                                if (activity == null) {
-                                    snackbarController.show("Unable to launch Google Sign-In here. Please try reopening Settings.")
-                                    return@settingsPressable
-                                }
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                isConnecting = true
-                                scope.launch {
-                                    val res = syncManager.signInWithGoogle(activity)
-                                    isConnecting = false
-                                    if (res.isFailure) {
-                                        val err = res.exceptionOrNull()?.message ?: "Sign in failed"
-                                        snackbarController.show(err)
-                                    }
-                                }
+                                emailAuthError = null
+                                showEmailAuthDialog = true
                             }
                         ),
                     contentAlignment = Alignment.Center
@@ -267,7 +255,7 @@ fun GoogleCloudAccountCard(
                 }
             }
         } else {
-            // Linked State: Connected Google Account Card + Granular Sync Controls
+            // Linked State: Connected email account + granular sync controls
             val currentSession = session!!
             Column(modifier = Modifier.fillMaxWidth()) {
                 Row(
@@ -317,7 +305,7 @@ fun GoogleCloudAccountCard(
                             horizontalArrangement = Arrangement.spacedBy(Dimens.spacing8)
                         ) {
                             Text(
-                                text = currentSession.displayName ?: currentSession.email?.substringBefore("@") ?: "Google Account",
+                                text = currentSession.displayName ?: currentSession.email?.substringBefore("@") ?: "Cinemo Account",
                                 style = AppTypography.titleSmall.copy(
                                     fontWeight = FontWeight.Medium,
                                     color = EuthopiarColors.TextWhite96
@@ -327,9 +315,10 @@ fun GoogleCloudAccountCard(
                                 modifier = Modifier.weight(1f, fill = false)
                             )
 
-                            Image(
-                                painter = painterResource(id = R.drawable.ic_google_logo),
+                            Icon(
+                                imageVector = Icons.Outlined.Email,
                                 contentDescription = null,
+                                tint = EuthopiarColors.TextWhite72,
                                 modifier = Modifier.size(Dimens.iconS)
                             )
                         }
@@ -614,7 +603,7 @@ fun GoogleCloudAccountCard(
                             )
                             Spacer(modifier = Modifier.width(Dimens.spacing12))
                             Text(
-                                text = "Disconnect Google Account",
+                                text = "Disconnect account",
                                 style = AppTypography.labelLarge.copy(
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Medium,
@@ -629,10 +618,33 @@ fun GoogleCloudAccountCard(
         }
     }
 
+    if (showEmailAuthDialog) {
+        EmailPasswordAuthDialog(
+            isLoading = isConnecting,
+            error = emailAuthError,
+            onDismiss = { if (!isConnecting) showEmailAuthDialog = false },
+            onClearError = { emailAuthError = null },
+            onSubmit = { email, password, createAccount ->
+                emailAuthError = null
+                isConnecting = true
+                scope.launch {
+                    val result = syncManager.signInWithEmailPassword(email, password, createAccount)
+                    isConnecting = false
+                    result.onSuccess {
+                        showEmailAuthDialog = false
+                        snackbarController.show("Email account connected to cloud sync")
+                    }.onFailure { error ->
+                        emailAuthError = error.message ?: "Email sign-in failed. Please try again."
+                    }
+                }
+            },
+        )
+    }
+
     if (showDisconnectDialog) {
-        val email = session?.email ?: "this Google account"
+        val email = session?.email ?: "this Cinemo account"
         EuthopiarGlassDialog(
-            title = "Google Cloud Account",
+            title = "Cloud Sync Account",
             message = "Signed in as $email.\n\nDisconnecting will stop cloud synchronization across devices. Your local watch history, watchlist, and playlists will remain safely on this device.",
             confirmText = "Disconnect",
             dismissText = "Keep Connected",
@@ -641,7 +653,7 @@ fun GoogleCloudAccountCard(
                 showDisconnectDialog = false
                 scope.launch {
                     syncManager.signOut()
-                    snackbarController.show("Google account disconnected")
+                    snackbarController.show("Cloud sync account disconnected")
                 }
             },
             onDismiss = {

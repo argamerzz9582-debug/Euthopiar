@@ -717,7 +717,7 @@ fun SupporterCosmeticsPreviewCard(
 
         Spacer(modifier = Modifier.height(Dimens.spacing12))
         Text(
-            text = "Bound to 1 Google account at a time · Shift perks between accounts anytime.",
+            text = "Bound to one Cinemo account at a time · Shift perks between accounts anytime.",
             style = AppGlassTypography.caption.copy(
                 fontSize = 11.sp,
                 color = EuthopiarColors.TextWhite54,

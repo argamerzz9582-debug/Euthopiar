@@ -72,6 +72,7 @@ import com.euthopiar.data.gifts.PixelArtCatalog
 import com.euthopiar.data.profile.ProfileRepository
 import com.euthopiar.data.sync.supabase.SupabaseSyncManager
 import com.euthopiar.ui.profile.HairlineDivider
+import com.euthopiar.ui.components.EmailPasswordAuthDialog
 import com.euthopiar.ui.settings.components.OpenSettingsSectionHeader
 import com.euthopiar.ui.settings.components.SettingsScaffold
 import com.euthopiar.ui.settings.components.SettingsTokens
@@ -87,7 +88,6 @@ import com.euthopiar.ui.theme.ShapeFull
 import com.euthopiar.ui.theme.ShapeM
 import com.euthopiar.ui.theme.ShapeS
 import com.euthopiar.ui.theme.pressable
-import com.euthopiar.ui.util.findActivity
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -99,7 +99,6 @@ fun GiftBoxScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val activity = remember(context) { context.findActivity() }
     val coroutineScope = rememberCoroutineScope()
     val syncManager = remember(context) { SupabaseSyncManager.getInstance(context) }
     val giftManager = remember(context) { GiftManager.getInstance(context) }
@@ -116,6 +115,9 @@ fun GiftBoxScreen(
     var codeStatusMessage by remember { mutableStateOf<String?>(null) }
     var codeIsError by remember { mutableStateOf(false) }
     var isRedeeming by remember { mutableStateOf(false) }
+    var showEmailAuthDialog by remember { mutableStateOf(false) }
+    var isSigningInWithEmail by remember { mutableStateOf(false) }
+    var emailSignInError by remember { mutableStateOf<String?>(null) }
 
     var bmacClaimExpanded by remember { mutableStateOf(false) }
     var bmacEmailInput by remember { mutableStateOf("") }
@@ -160,7 +162,7 @@ fun GiftBoxScreen(
         onBack = onBack,
         modifier = modifier
     ) { hazeState ->
-        // 1. Verified Google Identity Status Card
+        // 1. Email account sign-in status card
         val currentSession = session
         Box(
             modifier = Modifier
@@ -190,7 +192,7 @@ fun GiftBoxScreen(
                         Spacer(modifier = Modifier.width(Dimens.spacing12))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Google Sign-In Required",
+                                text = "Sign in to your account",
                                 style = TextStyle(
                                     fontFamily = AppFontFamily,
                                     fontWeight = FontWeight.SemiBold,
@@ -199,7 +201,7 @@ fun GiftBoxScreen(
                                 )
                             )
                             Text(
-                                text = "Only your Google account can unwrap creator gifts and keep unlocked items synced across installs.",
+                                text = "Sign in with your Cinemo email account to unwrap creator gifts and sync unlocked items across installs.",
                                 style = AppGlassTypography.caption
                             )
                         }
@@ -224,23 +226,14 @@ fun GiftBoxScreen(
                                 scaleDown = EuthopiarMotionTokens.PressScaleLarge,
                                 role = Role.Button,
                                 onClick = {
-                                    val hostActivity = activity
-                                    if (hostActivity != null) {
-                                        coroutineScope.launch {
-                                            val signRes = syncManager.signInWithGoogle(hostActivity)
-                                            if (signRes.isFailure) {
-                                                onShowMessage(signRes.exceptionOrNull()?.message ?: "Google sign-in failed")
-                                            }
-                                        }
-                                    } else {
-                                        onShowMessage("Sign in from Settings -> Google Account")
-                                    }
+                                    emailSignInError = null
+                                    showEmailAuthDialog = true
                                 }
                             ),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "Sign in with Google to Unlock",
+                            text = "Sign in with email to unlock",
                             style = TextStyle(
                                 fontFamily = AppFontFamily,
                                 fontWeight = FontWeight.SemiBold,
@@ -259,7 +252,7 @@ fun GiftBoxScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = currentSession.email ?: "Verified Google Account",
+                                text = currentSession.email ?: "Cinemo account connected",
                                 style = TextStyle(
                                     fontFamily = AppFontFamily,
                                     fontWeight = FontWeight.SemiBold,
@@ -532,7 +525,7 @@ fun GiftBoxScreen(
                                     }
                                     is GiftRedeemOutcome.StashedPendingSignIn -> {
                                         codeIsError = false
-                                        codeStatusMessage = "Saved code ${outcome.normalizedCode}. Sign in with Google above to claim it."
+                                        codeStatusMessage = "Saved code ${outcome.normalizedCode}. Sign in above to claim it."
                                     }
                                     is GiftRedeemOutcome.Failed -> {
                                         codeIsError = true
@@ -766,7 +759,7 @@ fun GiftBoxScreen(
                                         val uid = session?.userId
                                         if (uid == null) {
                                             bmacIsError = true
-                                            bmacStatusMessage = "Sign in with Google above before linking a receipt."
+                                            bmacStatusMessage = "Sign in above before linking a receipt."
                                             return@pressable
                                         }
                                         if (bmacEmailInput.isBlank() || bmacIdInput.isBlank() || isClaimingBmac) return@pressable
@@ -784,7 +777,7 @@ fun GiftBoxScreen(
                                                     bmacEmailInput = ""
                                                     bmacIdInput = ""
                                                     bmacIsError = false
-                                                    bmacStatusMessage = "Linked ${grant.title} to your Google account!"
+                                                    bmacStatusMessage = "Linked ${grant.title} to your Cinemo account!"
                                                     if (grant.hasPendingChoices) {
                                                         choicePickerGrant = grant
                                                     } else if (grant.entitlements.any { it is GiftEntitlement.CosmeticUnlock }) {
@@ -844,9 +837,9 @@ fun GiftBoxScreen(
                     Spacer(modifier = Modifier.width(Dimens.spacing12))
                     Text(
                         text = if (session == null) {
-                            "Sign in with Google to view unlocked creator cosmetics and keepsakes."
+                            "Sign in to view unlocked creator cosmetics and keepsakes."
                         } else {
-                            "No unlocked gifts yet. Drops sent to your Google email or redeemed codes appear here."
+                            "No unlocked gifts yet. Drops sent to your account email or redeemed codes appear here."
                         },
                         style = AppGlassTypography.caption
                     )
@@ -1019,6 +1012,29 @@ fun GiftBoxScreen(
         }
     }
 
+    if (showEmailAuthDialog) {
+        EmailPasswordAuthDialog(
+            isLoading = isSigningInWithEmail,
+            error = emailSignInError,
+            onDismiss = { if (!isSigningInWithEmail) showEmailAuthDialog = false },
+            onClearError = { emailSignInError = null },
+            onSubmit = { email, password, createAccount ->
+                emailSignInError = null
+                isSigningInWithEmail = true
+                coroutineScope.launch {
+                    val result = syncManager.signInWithEmailPassword(email, password, createAccount)
+                    isSigningInWithEmail = false
+                    result.onSuccess {
+                        showEmailAuthDialog = false
+                        onShowMessage("Signed in to your Cinemo account")
+                    }.onFailure { error ->
+                        emailSignInError = error.message ?: "Email sign-in failed. Please try again."
+                    }
+                }
+            },
+        )
+    }
+
     equipDialogGrant?.let { grant ->
         PostUnboxEquipDialog(
             grant = grant,
@@ -1045,7 +1061,7 @@ fun GiftBoxScreen(
     pendingTransferConfirm?.let { (transferEmail, transferId) ->
         com.euthopiar.ui.components.EuthopiarGlassDialog(
             title = "Shift Supporter Perks Here?",
-            message = "This Buy Me a Coffee membership or donation is currently active on another Google account. Shifting it to this account will immediately revoke those perks & supporter cosmetics from the old account (7-day transfer cooldown applies).",
+            message = "This Buy Me a Coffee membership or donation is currently active on another Cinemo account. Shifting it to this account will immediately revoke those perks & supporter cosmetics from the old account (7-day transfer cooldown applies).",
             confirmText = if (isClaimingBmac) "Transferring..." else "Move Perks Here",
             dismissText = "Cancel",
             isDestructive = false,

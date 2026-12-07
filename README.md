@@ -10,7 +10,7 @@
 
 <br/>
 
-[![Latest Release](https://img.shields.io/badge/Release-v1.7.5-E50914?style=for-the-badge&logo=github&logoColor=white)](https://github.com/argamerzz9582-debug/Euthopiar/releases/latest)
+[![Latest Release](https://img.shields.io/badge/Release-v1.7.6-E50914?style=for-the-badge&logo=github&logoColor=white)](https://github.com/argamerzz9582-debug/Euthopiar/releases/latest)
 [![Platform](https://img.shields.io/badge/Android-Available-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/argamerzz9582-debug/Euthopiar/releases/latest)
 [![Android TV](https://img.shields.io/badge/Android%20TV-Available-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/TheARCreactorGUY/EuthopiarTV)
 [![Kotlin](https://img.shields.io/badge/Kotlin-100%25-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
@@ -93,8 +93,8 @@ Search movies, series & anime, then slice results by **type, genre and year**. F
 ### 🎞️ Rich Details & Trailer Cinema
 **IMDb** and **Rotten Tomatoes** ratings, full cast & crew, and instant zero-overlay native ExoPlayer trailer preview with letterbox zoom.
 
-### ☁️ Google Cloud, Trakt.tv & Simkl Sync
-One-tap Google Cloud Account sync (playback, watchlist, playlists & settings) plus two-way Trakt.tv & Simkl scrobbling across all your devices.
+### ☁️ Cinemo Cloud, Trakt.tv & Simkl Sync
+Email/password Cinemo account sync (playback, watchlist, playlists & settings) plus two-way Trakt.tv & Simkl scrobbling across all your devices.
 
 ### 📥 Downloads & Offline Mode
 Save titles and watch **offline**. Planes, trains, dead zones, no problem.
@@ -163,7 +163,7 @@ flowchart LR
 
 <div align="center">
 
-[![Download Latest](https://img.shields.io/badge/⬇%20%20GET%20v1.7.5-E50914?style=for-the-badge)](https://github.com/argamerzz9582-debug/Euthopiar/releases/latest)
+[![Download Latest](https://img.shields.io/badge/⬇%20%20GET%20v1.7.6-E50914?style=for-the-badge)](https://github.com/argamerzz9582-debug/Euthopiar/releases/latest)
 
 </div>
 
@@ -173,7 +173,7 @@ flowchart LR
 
 Download the APK built from this repository, or browse its GitHub Releases:
 
-- [⬇️ Download this repository's Cinemo v1.7.5 APK](https://github.com/argamerzz9582-debug/Euthopiar/releases/download/v1.7.5/Cinemo-v1.7.5.apk)
+- [⬇️ Download this repository's Cinemo v1.7.6 APK](https://github.com/argamerzz9582-debug/Euthopiar/releases/download/v1.7.6/Cinemo-v1.7.6.apk)
 - [View all releases for this repository](https://github.com/argamerzz9582-debug/Euthopiar/releases)
 - [View the APK build workflow run](https://github.com/argamerzz9582-debug/Euthopiar/actions/workflows/release.yml)
 
@@ -200,7 +200,7 @@ cd Euthopiar
 
 > 📦 Your APK will be waiting in `app/build/outputs/apk/debug/`
 >
-> For Google OAuth, add `GOOGLE_WEB_CLIENT_ID=your-web-client-id.apps.googleusercontent.com` to the root `local.properties` file. In GitHub Actions, configure the repository secret `GOOGLE_WEB_CLIENT_ID`.
+> Email and password sign-in is powered by Supabase Auth. Configure the Supabase project URL and publishable key in `core/build.gradle.kts` or the root `local.properties` file.
 
 <details>
 <summary><b>🧰 Requirements</b></summary>
@@ -229,7 +229,7 @@ cd Euthopiar
 - [x] ☁️ Trakt.tv & Simkl two-way cloud sync & scrobbling
 - [x] 🎬 Native zero-overlay trailer cinema player
 - [x] 🎨 High-craft Lucide vector design system & Material You monochrome icon
-- [x] 🔑 One-tap Google Cloud Account & real-time cross-device sync
+- [x] 🔑 Email/password Cinemo Cloud Account & real-time cross-device sync
 - [x] 📐 Dynamic 3-tier card scaling & inline IMDb rating badges
 - [x] 📺 **Android TV app** — Released! ([TheARCreactorGUY/EuthopiarTV](https://github.com/TheARCreactorGUY/EuthopiarTV))
 - [x] 📲 **Mobile ↔ Android TV Companion** (Smart Hybrid Handoff, Live D-Pad Remote, Phone Keyboard & Config Push)
