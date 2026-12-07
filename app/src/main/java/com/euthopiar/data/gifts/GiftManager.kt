@@ -496,18 +496,18 @@ class GiftManager private constructor(private val context: Context) {
         }
 
         fun humanizeGiftError(code: String, rawMessage: String?): String = when (code) {
-            "GOOGLE_SIGNIN_REQUIRED" -> "Sign in with Google first to unwrap and keep gifts across devices."
+            "GOOGLE_SIGNIN_REQUIRED" -> "Sign in with your Cinemo account first to unwrap and keep gifts across devices."
             "RATE_LIMITED" -> "Too many attempts right now. Please wait 15 minutes before trying again."
             "INVALID_OR_EXPIRED_CODE", "INVALID_OR_UNAVAILABLE_CODE" -> "This code is invalid, revoked, or unavailable for this account."
             "CODE_ALREADY_USED" -> "This single-use gift code has already been claimed."
-            "CODE_RESERVED_FOR_ANOTHER_EMAIL" -> "This creator gift is reserved for a different Google account."
-            "ALREADY_REDEEMED", "ALREADY_REDEEMED_BY_YOU", "CAMPAIGN_ALREADY_CLAIMED" -> "You have already redeemed this gift on this Google account."
+            "CODE_RESERVED_FOR_ANOTHER_EMAIL" -> "This creator gift is reserved for a different Cinemo account."
+            "ALREADY_REDEEMED", "ALREADY_REDEEMED_BY_YOU", "CAMPAIGN_ALREADY_CLAIMED" -> "You have already redeemed this gift on this Cinemo account."
             "LIFETIME_GIFT_ALREADY_OWNED" -> "You already have everything in this gift unlocked on your account — no code was consumed."
             "GIFT_REVOKED" -> "This gift is no longer active."
             "INVALID_OR_UNAVAILABLE_CLAIM" -> "No matching supporter receipt found. Double-check your Buy Me a Coffee email and Receipt ID."
             "CLAIM_ALREADY_USED" -> "That supporter receipt has already been linked to an account."
-            "ALREADY_CLAIMED_ON_THIS_ACCOUNT" -> "This Buy Me a Coffee perk is already active on your current Google account."
-            "CLAIM_OWNED_BY_OTHER_ACCOUNT" -> "This Buy Me a Coffee perk is active on another Google account. Confirm transfer to move perks here and remove them from the old account."
+            "ALREADY_CLAIMED_ON_THIS_ACCOUNT" -> "This Buy Me a Coffee perk is already active on your current Cinemo account."
+            "CLAIM_OWNED_BY_OTHER_ACCOUNT" -> "This Buy Me a Coffee perk is active on another Cinemo account. Confirm transfer to move perks here and remove them from the old account."
             "TRANSFER_COOLDOWN_ACTIVE" -> "Supporter perks can only be shifted between accounts once every 7 days."
             "CHOICES_REQUIRED" -> "Choose your Tier 2 supporter rewards before unlocking this pack."
             "INVALID_CHOICE_COUNT" -> "Please select the required number of unowned rewards for every category."

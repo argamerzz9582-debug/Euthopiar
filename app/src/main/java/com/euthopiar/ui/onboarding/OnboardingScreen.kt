@@ -1,7 +1,6 @@
 package com.euthopiar.ui.onboarding
 
 import android.content.Context
-import com.euthopiar.ui.util.findActivity
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -58,6 +57,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -126,6 +126,7 @@ import com.euthopiar.data.profile.defaultAvatarPresets
 import com.euthopiar.data.profile.hashPin
 import com.euthopiar.data.sync.supabase.SupabaseSyncManager
 import com.euthopiar.ui.icons.EuthopiarIcons
+import com.euthopiar.ui.components.EmailPasswordAuthDialog
 import com.euthopiar.ui.profile.AvatarWithThinRing
 import com.euthopiar.ui.profile.DashedCircleButton
 import com.euthopiar.ui.profile.DetroitCircleCropDialog
@@ -190,8 +191,9 @@ fun OnboardingScreen(
     var currentPage by remember { mutableIntStateOf(0) }
     var previousPage by remember { mutableIntStateOf(0) }
     val syncManager = remember { SupabaseSyncManager.getInstance(context) }
-    var isSigningInWithGoogle by remember { mutableStateOf(false) }
-    var googleSignInError by remember { mutableStateOf<String?>(null) }
+    var isSigningInWithEmail by remember { mutableStateOf(false) }
+    var emailSignInError by remember { mutableStateOf<String?>(null) }
+    var showEmailAuthDialog by remember { mutableStateOf(false) }
 
     // Page 2: Profile Creation State
     var profileName by remember { mutableStateOf("") }
@@ -389,25 +391,11 @@ fun OnboardingScreen(
                         topRowPosters = postersState.topRowPosters,
                         bottomRowPosters = postersState.bottomRowPosters,
                         isLoading = postersState.isLoading,
-                        isGoogleSigningIn = isSigningInWithGoogle,
-                        signInError = googleSignInError,
-                        onGoogleSignIn = {
-                            val activity = context.findActivity()
-                            if (activity == null) {
-                                googleSignInError = "Unable to open Google Sign-In from this screen."
-                            } else {
-                                googleSignInError = null
-                                isSigningInWithGoogle = true
-                                coroutineScope.launch {
-                                    val result = syncManager.signInWithGoogle(activity)
-                                    isSigningInWithGoogle = false
-                                    result.onSuccess { session ->
-                                        prepareProfileForSignedInSession(session)
-                                    }.onFailure { error ->
-                                        googleSignInError = error.message ?: "Google sign-in failed."
-                                    }
-                                }
-                            }
+                        isSigningInWithEmail = isSigningInWithEmail,
+                        signInError = emailSignInError,
+                        onEmailSignIn = {
+                            emailSignInError = null
+                            showEmailAuthDialog = true
                         },
                         onGetStarted = {
                             executeDebounced {
@@ -469,6 +457,28 @@ fun OnboardingScreen(
             }
         }
     }
+    if (showEmailAuthDialog) {
+        EmailPasswordAuthDialog(
+            isLoading = isSigningInWithEmail,
+            error = emailSignInError,
+            onDismiss = { if (!isSigningInWithEmail) showEmailAuthDialog = false },
+            onClearError = { emailSignInError = null },
+            onSubmit = { email, password, createAccount ->
+                emailSignInError = null
+                isSigningInWithEmail = true
+                coroutineScope.launch {
+                    val result = syncManager.signInWithEmailPassword(email, password, createAccount)
+                    isSigningInWithEmail = false
+                    result.onSuccess { session ->
+                        showEmailAuthDialog = false
+                        prepareProfileForSignedInSession(session)
+                    }.onFailure { error ->
+                        emailSignInError = error.message ?: "Email sign-in failed. Please try again."
+                    }
+                }
+            },
+        )
+    }
 }
 
 @Composable
@@ -486,7 +496,7 @@ private fun OnboardingAuthDivider(modifier: Modifier = Modifier) {
 
 /**
  * PAGE 1: WELCOME
- * Full-bleed poster collage + Google sign-in and guest access.
+ * Full-bleed poster collage + email sign-in and guest access.
  */
 @Composable
 private fun OnboardingPage1Welcome(
@@ -494,9 +504,9 @@ private fun OnboardingPage1Welcome(
     topRowPosters: List<ShowcasePosterItem> = ShowcaseRowTop,
     bottomRowPosters: List<ShowcasePosterItem> = ShowcaseRowBottom,
     isLoading: Boolean = false,
-    isGoogleSigningIn: Boolean = false,
+    isSigningInWithEmail: Boolean = false,
     signInError: String? = null,
-    onGoogleSignIn: () -> Unit = {},
+    onEmailSignIn: () -> Unit = {},
     onGetStarted: () -> Unit,
 ) {
     val windowDims = rememberWindowDimensions()
@@ -569,10 +579,10 @@ private fun OnboardingPage1Welcome(
                         style = AppTypography.labelMedium.copy(color = EuthopiarColors.TextWhite72),
                         modifier = Modifier.padding(bottom = Dimens.spacing8),
                     )
-                    OnboardingGoogleSignInButton(
-                        isLoading = isGoogleSigningIn,
-                        onClick = onGoogleSignIn,
-                        modifier = Modifier.fillMaxWidth()
+                    OnboardingEmailSignInButton(
+                        isLoading = isSigningInWithEmail,
+                        onClick = onEmailSignIn,
+                        modifier = Modifier.fillMaxWidth(),
                     )
 
                     if (!signInError.isNullOrBlank()) {
@@ -590,7 +600,7 @@ private fun OnboardingPage1Welcome(
                         text = "Explore as Guest",
                         onClick = onGetStarted,
                         modifier = Modifier.fillMaxWidth(),
-                        enabled = !isGoogleSigningIn,
+                        enabled = !isSigningInWithEmail,
                     )
                 }
             }
@@ -647,10 +657,10 @@ private fun OnboardingPage1Welcome(
                     style = AppTypography.labelMedium.copy(color = EuthopiarColors.TextWhite72),
                     modifier = Modifier.padding(bottom = Dimens.spacing8),
                 )
-                OnboardingGoogleSignInButton(
-                    isLoading = isGoogleSigningIn,
-                    onClick = onGoogleSignIn,
-                    modifier = Modifier.fillMaxWidth()
+                OnboardingEmailSignInButton(
+                    isLoading = isSigningInWithEmail,
+                    onClick = onEmailSignIn,
+                    modifier = Modifier.fillMaxWidth(),
                 )
 
                 if (!signInError.isNullOrBlank()) {
@@ -668,7 +678,7 @@ private fun OnboardingPage1Welcome(
                     text = "Explore as Guest",
                     onClick = onGetStarted,
                     modifier = Modifier.fillMaxWidth(),
-                    enabled = !isGoogleSigningIn,
+                    enabled = !isSigningInWithEmail,
                 )
             }
         }
@@ -2381,7 +2391,7 @@ private fun OnboardingLivePreviewCard(
 }
 
 @Composable
-fun OnboardingGoogleSignInButton(
+fun OnboardingEmailSignInButton(
     isLoading: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -2393,7 +2403,7 @@ fun OnboardingGoogleSignInButton(
     val pressScale by animateFloatAsState(
         targetValue = if (isPressed && !reduceMotion) EuthopiarMotionTokens.PressScaleCard else 1f,
         animationSpec = if (reduceMotion) snap() else EuthopiarMotionTokens.SpringPress,
-        label = "googleBtnScale"
+        label = "emailBtnScale"
     )
 
     Box(
@@ -2433,14 +2443,15 @@ fun OnboardingGoogleSignInButton(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.ic_google_logo),
-                    contentDescription = "Google",
+                Icon(
+                    imageVector = Icons.Outlined.Email,
+                    contentDescription = null,
+                    tint = Color.White,
                     modifier = Modifier.size(Dimens.iconM)
                 )
                 Spacer(modifier = Modifier.width(Dimens.spacing12))
                 Text(
-                    text = "Continue with Google",
+                    text = "Continue with email",
                     style = AppTypography.labelLarge.copy(
                         fontWeight = FontWeight.Medium,
                         fontSize = 15.sp,

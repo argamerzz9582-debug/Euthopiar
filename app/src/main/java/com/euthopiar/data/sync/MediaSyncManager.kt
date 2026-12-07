@@ -542,12 +542,12 @@ class MediaSyncManager private constructor(
             return@withContext Result.success(Unit)
         }
 
-        if (SyncCoordinator.isGoogleInitialRestoreActive.get()) {
+        if (SyncCoordinator.isAccountInitialRestoreActive.get()) {
             if (!force) {
                 return@withContext Result.success(Unit)
             }
             withTimeoutOrNull(15_000L) {
-                while (SyncCoordinator.isGoogleInitialRestoreActive.get()) {
+                while (SyncCoordinator.isAccountInitialRestoreActive.get()) {
                     delay(200L)
                 }
             }
@@ -678,7 +678,7 @@ class MediaSyncManager private constructor(
                     repairMissingLocalPosters(syncProfileId)
                 }
 
-                // Trigger Google Cloud sync AFTER releasing dataMutex if trackers modified local data
+                // Trigger Supabase cloud sync AFTER releasing dataMutex if trackers modified local data
                 if (didMutateLocal) {
                     SupabaseSyncManager.getInstance(context).scheduleSync(1500L)
                 }
