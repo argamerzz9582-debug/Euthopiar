@@ -15,7 +15,7 @@ import kotlinx.serialization.json.Json
 import java.util.UUID
 
 /**
- * Profile role types available in Euthopiar.
+ * Profile role types available in Cinemo.
  */
 @Serializable
 enum class ProfileType(val displayName: String, val description: String) {
@@ -115,7 +115,7 @@ fun hashPin(pin: String): String {
 }
 
 /**
- * Unified User Profile model for Euthopiar.
+ * Unified User Profile model for Cinemo.
  */
 @Serializable
 data class UserProfile(

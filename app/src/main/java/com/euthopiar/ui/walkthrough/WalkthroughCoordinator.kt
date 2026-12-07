@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /**
- * The 3 distinct interactive guided steps of the Euthopiar setup tour.
+ * The 3 distinct interactive guided steps of the Cinemo setup tour.
  */
 enum class WalkthroughStep {
     NONE,

@@ -166,7 +166,7 @@ fun SupportersWallScreen(
                         ),
                     )
                     Text(
-                        text = "Buy Me a Coffee members & donators helping keep Euthopiar independent.",
+                        text = "Buy Me a Coffee members & donators helping keep Cinemo independent.",
                         style = AppGlassTypography.caption,
                     )
                 }

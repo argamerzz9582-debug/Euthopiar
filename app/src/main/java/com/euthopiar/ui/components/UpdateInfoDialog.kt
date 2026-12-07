@@ -489,9 +489,9 @@ fun UpdateInfoDialog(
 
                     val subtitleText = buildString {
                         if (isNewerUpdate) {
-                            append("Euthopiar ${release.versionName} is available to download.")
+                            append("Cinemo ${release.versionName} is available to download.")
                         } else {
-                            append("Euthopiar ${release.tagName}")
+                            append("Cinemo ${release.tagName}")
                         }
                         if (formattedSize != null) {
                             append(" · $formattedSize")

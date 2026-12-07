@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
 
 /**
- * Lucide Design System Iconography for Euthopiar.
+ * Lucide Design System Iconography for Cinemo.
  * Standard 2.0px stroke width with round line caps & joins.
  * Perfectly sized and optically centered on a 24x24 grid.
  * Filled action icons (Play, Pause, FastForward, BookmarkFilled) have solid interior fill

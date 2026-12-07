@@ -364,7 +364,7 @@ class MainActivity : ComponentActivity() {
                 .handleIncomingPairUri(pairData)
             return
         }
-        val isCustomGiftUri = uri.scheme?.equals("euthopiar", ignoreCase = true) == true &&
+        val isCustomGiftUri = uri.scheme?.let { it.equals("euthopiar", ignoreCase = true) || it.equals("cinemo", ignoreCase = true) } == true &&
             uri.host.equals("gift", ignoreCase = true)
         val isWebGiftUri = uri.scheme?.equals("https", ignoreCase = true) == true &&
             uri.host?.endsWith("workers.dev", ignoreCase = true) == true &&
@@ -390,7 +390,7 @@ class MainActivity : ComponentActivity() {
             }
             return
         }
-        if (uri.scheme?.equals("Euthopiar", ignoreCase = true) == true &&
+        if (uri.scheme?.let { it.equals("Cinemo", ignoreCase = true) || it.equals("Euthopiar", ignoreCase = true) } == true &&
             uri.host.equals("auth", ignoreCase = true) &&
             uri.path?.startsWith("/simkl") == true
         ) {
@@ -427,7 +427,7 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        val isTrakt = (uri.scheme?.equals("euthopiar", ignoreCase = true) == true &&
+        val isTrakt = (uri.scheme?.let { it.equals("euthopiar", ignoreCase = true) || it.equals("cinemo", ignoreCase = true) } == true &&
             uri.host.equals("auth", ignoreCase = true) &&
             uri.path?.startsWith("/trakt") == true) ||
             (uri.scheme?.equals("http", ignoreCase = true) == true &&

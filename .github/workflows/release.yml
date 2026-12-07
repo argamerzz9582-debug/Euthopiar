@@ -1,4 +1,4 @@
-name: Euthopiar CI Release Check (Manual)
+name: Cinemo CI Release Check (Manual)
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   build-release-apk:
-    name: Build and Upload Release APK
+    name: Build and Upload Cinemo APK
     runs-on: ubuntu-latest
 
     steps:
@@ -37,7 +37,7 @@ jobs:
           test -n "$version_name"
           source_apk=$(find app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' -print -quit)
           test -n "$source_apk"
-          apk_path="app/build/outputs/apk/release/Euthopiar-v${version_name}.apk"
+          apk_path="app/build/outputs/apk/release/Cinemo-v${version_name}.apk"
           mv "$source_apk" "$apk_path"
           echo "RELEASE_TAG=v${version_name}" >> "$GITHUB_ENV"
           echo "APK_PATH=$apk_path" >> "$GITHUB_ENV"
@@ -45,8 +45,8 @@ jobs:
       - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: euthopiar-release-apk
-          path: app/build/outputs/apk/release/Euthopiar-v*.apk
+          name: cinemo-release-apk
+          path: app/build/outputs/apk/release/Cinemo-v*.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -60,7 +60,7 @@ jobs:
             gh release create "$RELEASE_TAG" "$APK_PATH" \
               --repo "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
-              --title "Euthopiar Mobile $RELEASE_TAG" \
+              --title "Cinemo Mobile $RELEASE_TAG" \
               --notes "Release APK built from commit $GITHUB_SHA."
           fi
 

@@ -1,4 +1,4 @@
-name: Euthopiar Staging CI
+name: Cinemo Staging CI
 
 on:
   push:
@@ -36,6 +36,6 @@ jobs:
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: euthopiar-debug-apk
+          name: cinemo-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 7

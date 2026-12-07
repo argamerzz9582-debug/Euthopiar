@@ -1186,13 +1186,16 @@ private fun buildWordmarkGeometry(
         letterSpacing = AppIgnitionTokens.WordmarkLetterSpacingEm
     }
 
-    val text = "EUTHOPIAR"
-    val xO = masterPaint.measureText(text, 0, 4)
-    val xP = masterPaint.measureText(text, 0, 5)
+    val text = "CINEMO"
+    val oIndex = text.indexOf('O')
+    check(oIndex >= 0) { "The Cinemo wordmark needs an O for its portal effect" }
+    val afterO = oIndex + 1
+    val xO = masterPaint.measureText(text, 0, oIndex)
+    val xAfterO = masterPaint.measureText(text, 0, afterO)
 
-    val masterLeft = AndroidPath().also { masterPaint.getTextPath(text, 0, 4, 0f, 0f, it) }
-    val masterO = AndroidPath().also { masterPaint.getTextPath(text, 4, 5, xO, 0f, it) }
-    val masterRight = AndroidPath().also { masterPaint.getTextPath(text, 5, 9, xP, 0f, it) }
+    val masterLeft = AndroidPath().also { masterPaint.getTextPath(text, 0, oIndex, 0f, 0f, it) }
+    val masterO = AndroidPath().also { masterPaint.getTextPath(text, oIndex, afterO, xO, 0f, it) }
+    val masterRight = AndroidPath().also { masterPaint.getTextPath(text, afterO, text.length, xAfterO, 0f, it) }
 
     val unionBounds = RectF()
     val tmp = RectF()

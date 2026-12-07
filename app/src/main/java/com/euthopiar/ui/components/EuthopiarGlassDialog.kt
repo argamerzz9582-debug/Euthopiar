@@ -89,7 +89,7 @@ import dev.chrisbanes.haze.hazeEffect
 import kotlinx.coroutines.launch
 
 /**
- * Universal Frosted-Glass Alert & Confirmation Dialog for Euthopiar.
+ * Universal Frosted-Glass Alert & Confirmation Dialog for Cinemo.
  *
  * Strictly adheres to the UpdateInfoDialog gold-standard formula:
  * - Scrim: Full-screen black at 65% opacity.

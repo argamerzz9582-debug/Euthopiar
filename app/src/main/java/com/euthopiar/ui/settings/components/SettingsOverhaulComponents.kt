@@ -104,7 +104,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Global Design Tokens for the Euthopiar Settings Overhaul.
+ * Global Design Tokens for the Cinemo Settings Overhaul.
  * Delegates internally to canonical `ui/theme/` tokens while preserving public tested API fields.
  */
 object SettingsTokens {

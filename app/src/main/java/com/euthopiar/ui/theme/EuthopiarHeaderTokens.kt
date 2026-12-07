@@ -28,7 +28,7 @@ data class HeaderMotionSpec(
 )
 
 /**
- * Canonical design tokens extracted from the Home Page Header (`TopHeaderBar`) for all headers across Euthopiar.
+ * Canonical design tokens extracted from the Home Page Header (`TopHeaderBar`) for all headers across Cinemo.
  * Unifies geometry, artwork scrim protection, smooth scroll reveal curves, and distinct
  * Frosted Glass ([EuthopiarHeaderHazeTokens]) vs Liquid Glass ([EuthopiarHeaderLiquidTokens]) appearance/disappear physics.
  */

@@ -1,7 +1,7 @@
 package com.euthopiar.data.common
 
 /**
- * Global donation configuration and constants for Euthopiar.
+ * Global donation configuration and constants for Cinemo.
  */
 object DonationConfig {
     const val BUY_ME_A_COFFEE_URL = "https://buymeacoffee.com/TheARCreactorGUY"

@@ -53,7 +53,7 @@ val SignalPoor = Color(0xFFFF5A5F)
 val GoldAccent = Color(0xFFD4AF37)
 
 /**
- * Canonical centralized color palette across all Euthopiar surfaces, glass overlays, and sheets.
+ * Canonical centralized color palette across all Cinemo surfaces, glass overlays, and sheets.
  * Per-feature token files should delegate here rather than declaring duplicate raw hex values.
  */
 object EuthopiarColors {

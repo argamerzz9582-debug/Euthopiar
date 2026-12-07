@@ -33,7 +33,7 @@ import com.euthopiar.download.DownloadState
 import com.euthopiar.ui.theme.*
 
 /**
- * Calm, token-driven badge for metadata tags across Euthopiar.
+ * Calm, token-driven badge for metadata tags across Cinemo.
  * Follows the design system rule: ShapeS, SurfaceHigh background, and AppTypography.badge in TextSecondary.
  * No custom borders, no gold/4K glow.
  */

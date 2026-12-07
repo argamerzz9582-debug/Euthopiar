@@ -89,7 +89,7 @@ import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
 
 /**
- * Shared Top Header Bar surface implementing Euthopiar's canonical Home Header design tokens:
+ * Shared Top Header Bar surface implementing Cinemo's canonical Home Header design tokens:
  * - Supports both **Frosted Glass** ([EuthopiarHeaderHazeTokens]: 36dp diffusion blur, smoked cool-grey tint, bottom-only edge glow & hairline)
  *   and **Liquid Glass** ([LiquidGlassPreset.HEADER_BAR]: optical AGSL backdrop bending along the bottom meniscus, smoked cool-grey rim).
  * - Drives continuous scroll activation & distinct Frosted vs Liquid appear/disappear transforms.
@@ -373,7 +373,7 @@ fun TopHeaderBar(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "EUTHOPIAR",
+                text = "CINEMO",
                 style = AppTypography.titleMedium.copy(
                     fontFamily = AppFontFamily,
                     fontWeight = FontWeight.Medium,
