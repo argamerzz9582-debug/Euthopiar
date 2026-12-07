@@ -6,6 +6,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -58,6 +60,66 @@ class SupabaseAuthClient(
         }
     }
 
+    suspend fun signInWithEmailPassword(email: String, password: String): Result<SupabaseSession> =
+        authenticateWithEmailPassword(email, password, createAccount = false)
+
+    suspend fun createAccountWithEmailPassword(email: String, password: String): Result<SupabaseSession> =
+        authenticateWithEmailPassword(email, password, createAccount = true)
+
+    private suspend fun authenticateWithEmailPassword(
+        email: String,
+        password: String,
+        createAccount: Boolean
+    ): Result<SupabaseSession> = withContext(Dispatchers.IO) {
+        try {
+            if (supabaseUrl.isBlank() || anonKey.isBlank()) {
+                return@withContext Result.failure(IllegalStateException("Supabase is not configured for this build."))
+            }
+            val requestBody = json.encodeToString(SupabasePasswordAuthRequest(email.trim(), password))
+                .toRequestBody(jsonMediaType)
+            val request = Request.Builder()
+                .url(
+                    if (createAccount) "$supabaseUrl/auth/v1/signup"
+                    else "$supabaseUrl/auth/v1/token?grant_type=password"
+                )
+                .header("apikey", anonKey)
+                .header("Content-Type", "application/json")
+                .post(requestBody)
+                .build()
+
+            httpClient.newCall(request).execute().use { response ->
+                updateClockSkew(response.header("Date"))
+                val raw = response.body?.string().orEmpty()
+                if (!response.isSuccessful) {
+                    val action = if (createAccount) "Account creation" else "Email sign-in"
+                    return@withContext Result.failure(IOException(authErrorMessage(raw, "$action failed [HTTP ${response.code}]")))
+                }
+
+                if (createAccount) {
+                    val signup = json.decodeFromString<SupabaseEmailSignupResponse>(raw)
+                    val accessToken = signup.accessToken
+                    val refreshToken = signup.refreshToken
+                    if (accessToken.isNullOrBlank() || refreshToken.isNullOrBlank()) {
+                        return@withContext Result.failure(
+                            IOException("Account created, but Supabase did not return a session. Check your email confirmation settings and verify your email before signing in.")
+                        )
+                    }
+                    val session = SupabaseAuthTokenResponse(
+                        accessToken = accessToken,
+                        refreshToken = refreshToken,
+                        expiresIn = signup.expiresIn,
+                        user = signup.user
+                    )
+                    Result.success(mapToSession(session))
+                } else {
+                    Result.success(mapToSession(json.decodeFromString<SupabaseAuthTokenResponse>(raw)))
+                }
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
     suspend fun refreshSession(refreshToken: String): Result<SupabaseSession> = withContext(Dispatchers.IO) {
         try {
             val reqBody = SupabaseRefreshTokenRequest(refreshToken = refreshToken)
@@ -104,6 +166,15 @@ class SupabaseAuthClient(
         } catch (e: Exception) {
             Result.failure(e)
         }
+    }
+
+    private fun authErrorMessage(body: String, fallback: String): String {
+        return runCatching {
+            val root = json.parseToJsonElement(body).jsonObject
+            root["msg"]?.jsonPrimitive?.contentOrNull
+                ?: root["message"]?.jsonPrimitive?.contentOrNull
+                ?: root["error_description"]?.jsonPrimitive?.contentOrNull
+        }.getOrNull()?.takeIf { it.isNotBlank() } ?: fallback
     }
 
     private fun mapToSession(resp: SupabaseAuthTokenResponse): SupabaseSession {

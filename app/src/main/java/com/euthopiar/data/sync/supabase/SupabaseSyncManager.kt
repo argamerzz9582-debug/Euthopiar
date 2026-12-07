@@ -324,60 +324,81 @@ class SupabaseSyncManager private constructor(
             }
             val (idToken, effectiveRawNonce) = tokenPairResult.getOrThrow()
 
-            // Read previous synced user ID BEFORE setSupabaseSession overwrites it
-            val lastUserId = preferencesRepository.supabaseLastSyncedUserId.first()
-
             val authResult = authClient.signInWithGoogleIdToken(idToken, effectiveRawNonce)
             if (authResult.isFailure) {
                 return@withContext Result.failure(authResult.exceptionOrNull() ?: Exception("Supabase Auth failed"))
             }
-
-            val session = authResult.getOrThrow()
-            sessionGeneration.incrementAndGet()
-            isInitialRestoreInProgress.set(true)
-            SyncCoordinator.isGoogleInitialRestoreActive.set(true)
-            try {
-                currentSessionCache = session
-                preferencesRepository.setSupabaseSession(session)
-
-                // Always reset watermarks and efficiency caches on fresh sign-in so we pull complete cloud state
-                preferencesRepository.setSupabasePlaybackWatermark(null)
-                preferencesRepository.setSupabaseWatchlistWatermark(null)
-                preferencesRepository.setSupabasePlaylistsWatermark(null)
-                preferencesRepository.setSupabaseAddonsWatermark(null)
-                preferencesRepository.clearSupabaseSyncCache()
-                preferencesRepository.setSupabaseLastSyncedUserId(session.userId)
-                // Clear any stale pending deletion tombstones so they don't clobber incoming cloud addons
-                val staleDeletions = preferencesRepository.supabasePendingDeletedAddonUrls.first()
-                if (staleDeletions.isNotEmpty()) {
-                    preferencesRepository.clearPendingDeletedAddonUrls(staleDeletions)
-                }
-
-                val account = CloudUserAccount(
-                    userId = session.userId,
-                    email = session.email,
-                    displayName = session.displayName,
-                    avatarUrl = session.avatarUrl,
-                    activeProfileId = profileManager.activeProfileId.value
-                )
-                restClient.upsertAccount(account)
-
-                val isSameOrGuestUser = (lastUserId == null || lastUserId == session.userId)
-                triggerSafeMergeAndSync(
-                    session = session,
-                    mergePreExistingLocal = isSameOrGuestUser
-                )
-            } finally {
-                isInitialRestoreInProgress.set(false)
-                SyncCoordinator.isGoogleInitialRestoreActive.set(false)
-            }
-
-            Result.success(session)
+            completeSignIn(authResult.getOrThrow())
         } catch (e: Exception) {
             isInitialRestoreInProgress.set(false)
             SyncCoordinator.isGoogleInitialRestoreActive.set(false)
             Log.e(TAG, "Sign in with Google failed", e)
             Result.failure(e)
+        }
+    }
+
+    /** Email/password authentication and account creation are handled by Supabase Auth. */
+    suspend fun signInWithEmailPassword(
+        email: String,
+        password: String,
+        createAccount: Boolean
+    ): Result<SupabaseSession> = withContext(Dispatchers.IO) {
+        if (email.isBlank() || !email.contains('@')) {
+            return@withContext Result.failure(IllegalArgumentException("Enter a valid email address."))
+        }
+        if (password.length < 6) {
+            return@withContext Result.failure(IllegalArgumentException("Password must be at least 6 characters."))
+        }
+        val authResult = if (createAccount) {
+            authClient.createAccountWithEmailPassword(email.trim(), password)
+        } else {
+            authClient.signInWithEmailPassword(email.trim(), password)
+        }
+        if (authResult.isFailure) {
+            return@withContext Result.failure(authResult.exceptionOrNull() ?: Exception("Supabase email authentication failed."))
+        }
+        completeSignIn(authResult.getOrThrow())
+    }
+
+    private suspend fun completeSignIn(session: SupabaseSession): Result<SupabaseSession> {
+        sessionGeneration.incrementAndGet()
+        isInitialRestoreInProgress.set(true)
+        SyncCoordinator.isGoogleInitialRestoreActive.set(true)
+        return try {
+            val lastUserId = preferencesRepository.supabaseLastSyncedUserId.first()
+            currentSessionCache = session
+            preferencesRepository.setSupabaseSession(session)
+
+            // A fresh sign-in starts with a complete cloud restore before local changes are pushed.
+            preferencesRepository.setSupabasePlaybackWatermark(null)
+            preferencesRepository.setSupabaseWatchlistWatermark(null)
+            preferencesRepository.setSupabasePlaylistsWatermark(null)
+            preferencesRepository.setSupabaseAddonsWatermark(null)
+            preferencesRepository.clearSupabaseSyncCache()
+            preferencesRepository.setSupabaseLastSyncedUserId(session.userId)
+            val staleDeletions = preferencesRepository.supabasePendingDeletedAddonUrls.first()
+            if (staleDeletions.isNotEmpty()) {
+                preferencesRepository.clearPendingDeletedAddonUrls(staleDeletions)
+            }
+
+            val account = CloudUserAccount(
+                userId = session.userId,
+                email = session.email,
+                displayName = session.displayName,
+                avatarUrl = session.avatarUrl,
+                activeProfileId = profileManager.activeProfileId.value
+            )
+            restClient.upsertAccount(account)
+
+            val isSameOrGuestUser = (lastUserId == null || lastUserId == session.userId)
+            triggerSafeMergeAndSync(session, mergePreExistingLocal = isSameOrGuestUser)
+            Result.success(session)
+        } catch (e: Exception) {
+            Log.e(TAG, "Supabase sign-in session setup failed", e)
+            Result.failure(e)
+        } finally {
+            isInitialRestoreInProgress.set(false)
+            SyncCoordinator.isGoogleInitialRestoreActive.set(false)
         }
     }
 

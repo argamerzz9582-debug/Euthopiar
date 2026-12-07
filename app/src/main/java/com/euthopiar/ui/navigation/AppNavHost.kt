@@ -1512,8 +1512,7 @@ fun AppNavHost(
             ) {
                 com.euthopiar.ui.settings.pages.AboutSettingsPage(
                     onBack = { navController.popBackStack() },
-                    onNavigateToUpdates = { navController.navigateSafely("settings/updates") },
-                    onNavigateToSupporters = { navController.navigateSafely("settings/supporters") }
+                    onNavigateToUpdates = { navController.navigateSafely("settings/updates") }
                 )
             }
 

@@ -58,6 +58,20 @@ data class SupabaseIdTokenRequest(
 )
 
 @Serializable
+data class SupabasePasswordAuthRequest(
+    val email: String,
+    val password: String
+)
+
+@Serializable
+data class SupabaseEmailSignupResponse(
+    @SerialName("access_token") val accessToken: String? = null,
+    @SerialName("refresh_token") val refreshToken: String? = null,
+    @SerialName("expires_in") val expiresIn: Long = 3600,
+    val user: SupabaseAuthUserResponse? = null
+)
+
+@Serializable
 data class SupabaseRefreshTokenRequest(
     @SerialName("refresh_token") val refreshToken: String
 )

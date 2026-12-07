@@ -15,6 +15,13 @@ val localProperties = Properties().apply {
     }
 }
 
+val configuredSupabaseUrl = localProperties.getProperty("SUPABASE_URL")
+    ?.takeIf { it.isNotBlank() }
+    ?: "https://wvcllindpoglnddfhtvr.supabase.co"
+val configuredSupabasePublishableKey = localProperties.getProperty("SUPABASE_ANON_KEY")
+    ?.takeIf { it.isNotBlank() }
+    ?: "sb_publishable_nhMYG4PjJoWq6hg1sPd2Zg_7g-hP4os"
+
 android {
     namespace = "com.euthopiar.core"
     compileSdk = 36
@@ -31,8 +38,8 @@ android {
         buildConfigField("String", "SIMKL_CLIENT_ID", "\"${localProperties.getProperty("SIMKL_CLIENT_ID", "")}\"")
         buildConfigField("String", "TMDB_API_KEY", "\"${localProperties.getProperty("TMDB_API_KEY", "")}\"")
         buildConfigField("String", "FREEKZ_KEY_TOKEN", "\"${localProperties.getProperty("FREEKZ_KEY_TOKEN", "")}\"")
-        buildConfigField("String", "SUPABASE_URL", "\"${localProperties.getProperty("SUPABASE_URL", "")}\"")
-        buildConfigField("String", "SUPABASE_ANON_KEY", "\"${localProperties.getProperty("SUPABASE_ANON_KEY", "")}\"")
+        buildConfigField("String", "SUPABASE_URL", "\"$configuredSupabaseUrl\"")
+        buildConfigField("String", "SUPABASE_ANON_KEY", "\"$configuredSupabasePublishableKey\"")
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${localProperties.getProperty("GOOGLE_WEB_CLIENT_ID", "")}\"")
         buildConfigField("String", "GIFT_RECEIPT_PUBLIC_KEY", "\"${localProperties.getProperty("GIFT_RECEIPT_PUBLIC_KEY", "")}\"")
         buildConfigField("String", "GIFT_WORKER_BASE_URL", "\"${localProperties.getProperty("GIFT_WORKER_BASE_URL", "https://euthopiar-gifts.sehgalvansh716.workers.dev")}\"")
