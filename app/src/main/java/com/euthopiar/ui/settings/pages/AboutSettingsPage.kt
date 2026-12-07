@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -16,7 +17,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -34,6 +34,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -41,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.euthopiar.R
 import com.euthopiar.data.update.AppUpdateConfig
 import com.euthopiar.ui.settings.components.*
 import com.euthopiar.ui.theme.AppGlassTypography
@@ -65,8 +68,7 @@ import com.euthopiar.ui.theme.tabularNumbers
  * Strict High-Fidelity Design Specifications:
  * - Editorial Top Bar with 40x40dp glass back button & crossfading collapsed title.
  * - Bold 32sp Medium headline ("About Cinemo").
- * - Hero Brand Block: 52x52dp glass emblem with 24dp pure white outline heart,
- *   EUTHOPIAR brand typography, and dynamic version glass chip.
+ * - Hero Brand Block: supplied Cinemo monogram, brand typography, and a dynamic version glass chip.
  * - Open hairline-divided sections (COMMUNITY & SOURCE, ENGINE & BUILD STACK) with zero boxed cards.
  * - Non-colliding right-side glass chips ("Media3", "Compose", "Multi-device") with min 16dp spacing.
  * - Pure monochrome aesthetics, 98% (0.98x) tactile press scale, and accessibility font scaling.
@@ -75,14 +77,12 @@ import com.euthopiar.ui.theme.tabularNumbers
 fun AboutSettingsPage(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    onNavigateToUpdates: (() -> Unit)? = null,
-    onNavigateToSupporters: (() -> Unit)? = null
+    onNavigateToUpdates: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val reduceMotion = LocalReduceMotion.current
     var showLicensesDialog by remember { mutableStateOf(false) }
     var showPrivacyDialog by remember { mutableStateOf(false) }
-    var showSupportSheet by remember { mutableStateOf(false) }
 
     val versionName = remember(context) {
         try {
@@ -101,15 +101,7 @@ fun AboutSettingsPage(
     SettingsScaffold(
         title = "About Cinemo",
         onBack = onBack,
-        modifier = modifier,
-        overlay = { hazeState ->
-            if (showSupportSheet) {
-                SupportEuthopiarSheet(
-                    onDismiss = { showSupportSheet = false },
-                    hazeState = hazeState
-                )
-            }
-        }
+        modifier = modifier
     ) { hazeState ->
 
         // Hero Brand Block
@@ -144,11 +136,13 @@ fun AboutSettingsPage(
                         ),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.FavoriteBorder,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(24.dp)
+                    Image(
+                        painter = painterResource(R.drawable.app_logo),
+                        contentDescription = "Cinemo logo",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(RoundedCornerShape(SettingsTokens.RadiusTileEmblem))
                     )
                 }
 
@@ -196,36 +190,6 @@ fun AboutSettingsPage(
 
         // Section 1: Community & Source
         OpenSettingsSectionHeader(title = "Community & Source")
-
-        OpenSettingsRow(
-            title = "Support Cinemo",
-            subtitle = "Buy me a coffee and help keep the application free",
-            onClick = { showSupportSheet = true },
-            trailingContent = {
-                Icon(
-                    imageVector = Icons.Outlined.ChevronRight,
-                    contentDescription = null,
-                    tint = SettingsTokens.TextWhite42,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
-        )
-
-        if (onNavigateToSupporters != null) {
-            OpenSettingsRow(
-                title = "BMAC Supporters Wall",
-                subtitle = "Members and donators supporting Cinemo",
-                onClick = onNavigateToSupporters,
-                trailingContent = {
-                    Icon(
-                        imageVector = Icons.Outlined.ChevronRight,
-                        contentDescription = null,
-                        tint = SettingsTokens.TextWhite42,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
-            )
-        }
 
         OpenSettingsRow(
             title = "Application Updates",

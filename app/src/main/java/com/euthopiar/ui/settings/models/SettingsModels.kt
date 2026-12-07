@@ -86,13 +86,6 @@ enum class SettingsPage(
         category = SettingsCategory.Ecosystem,
         icon = androidx.compose.material.icons.Icons.Outlined.CardGiftcard
     ),
-    Supporters(
-        route = "settings/supporters",
-        title = "BMAC Supporters",
-        subtitle = "Members & donators supporting Cinemo",
-        category = SettingsCategory.Ecosystem,
-        icon = androidx.compose.material.icons.Icons.Outlined.Coffee
-    ),
     Storage(
         route = "settings/storage",
         title = "Storage & cache",

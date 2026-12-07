@@ -332,24 +332,7 @@ fun getAllSettingsSearchEntries(): List<SettingsSearchEntry> = listOf(
         keywords = listOf("gift", "gifts", "code", "redeem", "avatar", "pixel", "supporter", "coffee", "bmac"),
         icon = Icons.Outlined.CardGiftcard
     ),
-    SettingsSearchEntry(
-        id = "bmac_supporters_wall",
-        title = "BMAC Supporters Wall",
-        description = "View Buy Me a Coffee members and donators supporting Cinemo",
-        category = SettingsCategory.Ecosystem,
-        page = SettingsPage.Supporters,
-        keywords = listOf("members", "donators", "supporters", "wall", "bmac", "buy me a coffee"),
-        icon = Icons.Outlined.Coffee
-    ),
-    SettingsSearchEntry(
-        id = "support_euthopiar",
-        title = "Support Cinemo",
-        description = "Buy me a coffee and help keep the application free",
-        category = SettingsCategory.About,
-        page = SettingsPage.About,
-        keywords = listOf("donate", "coffee", "support", "sponsor", "contribution", "tip"),
-        icon = Icons.Outlined.Coffee
-    )
+
 )
 
 @Composable

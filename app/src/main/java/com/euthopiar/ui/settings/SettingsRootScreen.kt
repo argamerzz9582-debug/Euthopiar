@@ -516,24 +516,6 @@ fun SettingsRootScreen(
                         SettingsRowHairline()
                     }
 
-                    item(key = "row_supporters") {
-                        Box(
-                            modifier = Modifier.gpuStaggeredEntrance(
-                                key = "row_supporters",
-                                index = 6,
-                                revealedKeys = revealedKeys
-                            )
-                        ) {
-                            SettingsHairlineRow(
-                                title = SettingsPage.Supporters.title,
-                                subtitle = SettingsPage.Supporters.subtitle,
-                                icon = SettingsPage.Supporters.icon,
-                                onClick = { onNavigateToPage(SettingsPage.Supporters.route) }
-                            )
-                        }
-                        SettingsRowHairline()
-                    }
-
                     item(key = "row_tv_companion") {
                         Box(
                             modifier = Modifier.gpuStaggeredEntrance(

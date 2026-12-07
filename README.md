@@ -10,7 +10,7 @@
 
 <br/>
 
-[![Latest Release](https://img.shields.io/badge/Release-v1.7.2-E50914?style=for-the-badge&logo=github&logoColor=white)](https://github.com/argamerzz9582-debug/Euthopiar/releases/latest)
+[![Latest Release](https://img.shields.io/badge/Release-v1.7.3-E50914?style=for-the-badge&logo=github&logoColor=white)](https://github.com/argamerzz9582-debug/Euthopiar/releases/latest)
 [![Platform](https://img.shields.io/badge/Android-Available-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/argamerzz9582-debug/Euthopiar/releases/latest)
 [![Android TV](https://img.shields.io/badge/Android%20TV-Available-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/TheARCreactorGUY/EuthopiarTV)
 [![Kotlin](https://img.shields.io/badge/Kotlin-100%25-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
@@ -163,7 +163,7 @@ flowchart LR
 
 <div align="center">
 
-[![Download Latest](https://img.shields.io/badge/⬇%20%20GET%20v1.7.2-E50914?style=for-the-badge)](https://github.com/argamerzz9582-debug/Euthopiar/releases/latest)
+[![Download Latest](https://img.shields.io/badge/⬇%20%20GET%20v1.7.3-E50914?style=for-the-badge)](https://github.com/argamerzz9582-debug/Euthopiar/releases/latest)
 
 </div>
 
@@ -173,7 +173,7 @@ flowchart LR
 
 Download the APK built from this repository, or browse its GitHub Releases:
 
-- [⬇️ Download this repository's Cinemo v1.7.2 APK](https://github.com/argamerzz9582-debug/Euthopiar/releases/download/v1.7.2/Cinemo-v1.7.2.apk)
+- [⬇️ Download this repository's Cinemo v1.7.3 APK](https://github.com/argamerzz9582-debug/Euthopiar/releases/download/v1.7.3/Cinemo-v1.7.3.apk)
 - [View all releases for this repository](https://github.com/argamerzz9582-debug/Euthopiar/releases)
 - [View the APK build workflow run](https://github.com/argamerzz9582-debug/Euthopiar/actions/workflows/release.yml)
 
@@ -199,6 +199,8 @@ cd Euthopiar
 ```
 
 > 📦 Your APK will be waiting in `app/build/outputs/apk/debug/`
+>
+> For Google OAuth, add `GOOGLE_WEB_CLIENT_ID=your-web-client-id.apps.googleusercontent.com` to the root `local.properties` file. In GitHub Actions, configure the repository secret `GOOGLE_WEB_CLIENT_ID`.
 
 <details>
 <summary><b>🧰 Requirements</b></summary>
@@ -317,6 +319,6 @@ Can't donate? A **star ⭐** is free and helps a ton!
 
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:141414,50:8A0710,100:E50914&height=140&section=footer&text=Made%20with%20%E2%9D%A4%EF%B8%8F%20by%20TheARCreactorGUY&fontSize=22&fontColor=ffffff&fontAlignY=70" width="100%" alt="footer"/>
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:141414,50:8A0710,100:E50914&height=140&section=footer&text=Made%20with%20%E2%9D%A4%EF%B8%8F%20by%20Argamerzz&fontSize=22&fontColor=ffffff&fontAlignY=70" width="100%" alt="footer"/>
 
 </div>
