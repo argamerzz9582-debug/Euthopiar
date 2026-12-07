@@ -21,6 +21,9 @@ val configuredSupabaseUrl = localProperties.getProperty("SUPABASE_URL")
 val configuredSupabasePublishableKey = localProperties.getProperty("SUPABASE_ANON_KEY")
     ?.takeIf { it.isNotBlank() }
     ?: "sb_publishable_nhMYG4PjJoWq6hg1sPd2Zg_7g-hP4os"
+val configuredGoogleWebClientId = System.getenv("GOOGLE_WEB_CLIENT_ID")
+    ?.takeIf { it.isNotBlank() }
+    ?: localProperties.getProperty("GOOGLE_WEB_CLIENT_ID", "")
 
 android {
     namespace = "com.euthopiar.core"
@@ -40,7 +43,7 @@ android {
         buildConfigField("String", "FREEKZ_KEY_TOKEN", "\"${localProperties.getProperty("FREEKZ_KEY_TOKEN", "")}\"")
         buildConfigField("String", "SUPABASE_URL", "\"$configuredSupabaseUrl\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"$configuredSupabasePublishableKey\"")
-        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${localProperties.getProperty("GOOGLE_WEB_CLIENT_ID", "")}\"")
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$configuredGoogleWebClientId\"")
         buildConfigField("String", "GIFT_RECEIPT_PUBLIC_KEY", "\"${localProperties.getProperty("GIFT_RECEIPT_PUBLIC_KEY", "")}\"")
         buildConfigField("String", "GIFT_WORKER_BASE_URL", "\"${localProperties.getProperty("GIFT_WORKER_BASE_URL", "https://euthopiar-gifts.sehgalvansh716.workers.dev")}\"")
         buildConfigField("boolean", "IS_SIDELOAD_BUILD", (localProperties.getProperty("IS_SIDELOAD_BUILD", "true").trim().lowercase() == "true").toString())

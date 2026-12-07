@@ -10,7 +10,7 @@
 
 <br/>
 
-[![Latest Release](https://img.shields.io/badge/Release-v1.7.4-E50914?style=for-the-badge&logo=github&logoColor=white)](https://github.com/argamerzz9582-debug/Euthopiar/releases/latest)
+[![Latest Release](https://img.shields.io/badge/Release-v1.7.5-E50914?style=for-the-badge&logo=github&logoColor=white)](https://github.com/argamerzz9582-debug/Euthopiar/releases/latest)
 [![Platform](https://img.shields.io/badge/Android-Available-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/argamerzz9582-debug/Euthopiar/releases/latest)
 [![Android TV](https://img.shields.io/badge/Android%20TV-Available-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/TheARCreactorGUY/EuthopiarTV)
 [![Kotlin](https://img.shields.io/badge/Kotlin-100%25-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
@@ -163,7 +163,7 @@ flowchart LR
 
 <div align="center">
 
-[![Download Latest](https://img.shields.io/badge/⬇%20%20GET%20v1.7.4-E50914?style=for-the-badge)](https://github.com/argamerzz9582-debug/Euthopiar/releases/latest)
+[![Download Latest](https://img.shields.io/badge/⬇%20%20GET%20v1.7.5-E50914?style=for-the-badge)](https://github.com/argamerzz9582-debug/Euthopiar/releases/latest)
 
 </div>
 
@@ -173,7 +173,7 @@ flowchart LR
 
 Download the APK built from this repository, or browse its GitHub Releases:
 
-- [⬇️ Download this repository's Cinemo v1.7.4 APK](https://github.com/argamerzz9582-debug/Euthopiar/releases/download/v1.7.4/Cinemo-v1.7.4.apk)
+- [⬇️ Download this repository's Cinemo v1.7.5 APK](https://github.com/argamerzz9582-debug/Euthopiar/releases/download/v1.7.5/Cinemo-v1.7.5.apk)
 - [View all releases for this repository](https://github.com/argamerzz9582-debug/Euthopiar/releases)
 - [View the APK build workflow run](https://github.com/argamerzz9582-debug/Euthopiar/actions/workflows/release.yml)
 
