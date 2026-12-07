@@ -19,11 +19,9 @@ jobs:
         env:
           GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
         run: |
-          if [[ -n "$GOOGLE_WEB_CLIENT_ID" ]]; then
-            printf 'GOOGLE_WEB_CLIENT_ID=%s\n' "$GOOGLE_WEB_CLIENT_ID" > local.properties
-          else
-            echo '::warning::GOOGLE_WEB_CLIENT_ID is not configured; Google sign-in will not work in this APK.'
-          fi
+          set -euo pipefail
+          : "${GOOGLE_WEB_CLIENT_ID:?Missing GOOGLE_WEB_CLIENT_ID Actions secret}"
+          printf 'GOOGLE_WEB_CLIENT_ID=%s\n' "$GOOGLE_WEB_CLIENT_ID" > local.properties
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -54,6 +52,7 @@ jobs:
 
       - name: Build Release APK
         env:
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/cinemo-release.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
