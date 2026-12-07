@@ -1,6 +1,7 @@
 package com.euthopiar.ui.onboarding
 
 import android.content.Context
+import com.euthopiar.ui.util.findActivity
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -195,6 +196,8 @@ fun OnboardingScreen(
     var currentPage by remember { mutableIntStateOf(0) }
     var previousPage by remember { mutableIntStateOf(0) }
     val syncManager = remember { SupabaseSyncManager.getInstance(context) }
+    var isSigningInWithGoogle by remember { mutableStateOf(false) }
+    var googleSignInError by remember { mutableStateOf<String?>(null) }
     var isSigningInWithEmail by remember { mutableStateOf(false) }
     var emailSignInError by remember { mutableStateOf<String?>(null) }
     var showEmailAuthDialog by remember { mutableStateOf(false) }
@@ -271,6 +274,22 @@ fun OnboardingScreen(
             previousPage = currentPage
             currentPage = page
         }
+    }
+
+    fun prepareProfileForSignedInSession(session: com.euthopiar.core.sync.supabase.SupabaseSession) {
+        val restoredPrimary = profileManager.profiles.value.firstOrNull { it.id == "default_user" }
+        profileName = restoredPrimary?.name?.takeIf { it.isNotBlank() && it != "Primary" }
+            ?: session.displayName
+            ?: session.email?.substringBefore("@")
+            ?: "Primary"
+        if (restoredPrimary != null) {
+            profileAvatarId = restoredPrimary.avatarId
+            profileRole = restoredPrimary.type
+            isKidsProfile = restoredPrimary.isKidsProfile
+            profilePinHash = restoredPrimary.pinHash
+        }
+        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        navigateToPage(1)
     }
 
     BackHandler(enabled = currentPage > 0) {
@@ -380,7 +399,26 @@ fun OnboardingScreen(
                         bottomRowPosters = postersState.bottomRowPosters,
                         isLoading = postersState.isLoading,
                         isSigningIn = isSigningInWithEmail,
-                        signInError = emailSignInError,
+                        isGoogleSigningIn = isSigningInWithGoogle,
+                        signInError = googleSignInError,
+                        onGoogleSignIn = {
+                            val activity = context.findActivity()
+                            if (activity == null) {
+                                googleSignInError = "Unable to open Google Sign-In from this screen."
+                            } else {
+                                googleSignInError = null
+                                isSigningInWithGoogle = true
+                                coroutineScope.launch {
+                                    val result = syncManager.signInWithGoogle(activity)
+                                    isSigningInWithGoogle = false
+                                    result.onSuccess { session ->
+                                        prepareProfileForSignedInSession(session)
+                                    }.onFailure { error ->
+                                        googleSignInError = error.message ?: "Google sign-in failed."
+                                    }
+                                }
+                            }
+                        },
                         onEmailSignIn = {
                             emailSignInError = null
                             showEmailAuthDialog = true
@@ -458,19 +496,7 @@ fun OnboardingScreen(
                         isSigningInWithEmail = false
                         result.onSuccess { session ->
                             showEmailAuthDialog = false
-                            val restoredPrimary = profileManager.profiles.value.firstOrNull { it.id == "default_user" }
-                            profileName = restoredPrimary?.name?.takeIf { it.isNotBlank() && it != "Primary" }
-                                ?: session.displayName
-                                ?: session.email?.substringBefore("@")
-                                ?: "Primary"
-                            if (restoredPrimary != null) {
-                                profileAvatarId = restoredPrimary.avatarId
-                                profileRole = restoredPrimary.type
-                                isKidsProfile = restoredPrimary.isKidsProfile
-                                profilePinHash = restoredPrimary.pinHash
-                            }
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            navigateToPage(1)
+                            prepareProfileForSignedInSession(session)
                         }.onFailure { error ->
                             emailSignInError = error.message ?: "Email sign-in failed. Please try again."
                         }
@@ -563,7 +589,9 @@ private fun OnboardingPage1Welcome(
     bottomRowPosters: List<ShowcasePosterItem> = ShowcaseRowBottom,
     isLoading: Boolean = false,
     isSigningIn: Boolean = false,
+    isGoogleSigningIn: Boolean = false,
     signInError: String? = null,
+    onGoogleSignIn: () -> Unit = {},
     onEmailSignIn: () -> Unit = {},
     onGetStarted: () -> Unit,
 ) {
@@ -631,6 +659,14 @@ private fun OnboardingPage1Welcome(
                     )
 
                     Spacer(modifier = Modifier.height(if (windowDims.isCompactHeight) Dimens.spacing16 else Dimens.spacing24))
+
+                    OnboardingGoogleSignInButton(
+                        isLoading = isGoogleSigningIn,
+                        onClick = onGoogleSignIn,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Spacer(modifier = Modifier.height(Dimens.spacing8))
 
                     OnboardingEmailSignInButton(
                         isLoading = isSigningIn,
@@ -704,6 +740,14 @@ private fun OnboardingPage1Welcome(
                 )
 
                 Spacer(modifier = Modifier.height(Dimens.spacing24))
+
+                OnboardingGoogleSignInButton(
+                    isLoading = isGoogleSigningIn,
+                    onClick = onGoogleSignIn,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(Dimens.spacing8))
 
                 OnboardingEmailSignInButton(
                     isLoading = isSigningIn,
@@ -2433,6 +2477,80 @@ private fun OnboardingLivePreviewCard(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+fun OnboardingGoogleSignInButton(
+    isLoading: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val haptic = LocalHapticFeedback.current
+    val reduceMotion = LocalReduceMotion.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (isPressed && !reduceMotion) EuthopiarMotionTokens.PressScaleCard else 1f,
+        animationSpec = if (reduceMotion) snap() else EuthopiarMotionTokens.SpringPress,
+        label = "googleBtnScale"
+    )
+
+    Box(
+        modifier = modifier
+            .height(52.dp)
+            .graphicsLayer {
+                scaleX = pressScale
+                scaleY = pressScale
+            }
+            .clip(CircleShape)
+            .background(EuthopiarColors.SurfaceSubtle)
+            .border(
+                width = Dimens.HairlineWidth,
+                color = EuthopiarColors.HairlineBorder,
+                shape = CircleShape
+            )
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                enabled = !isLoading,
+                role = Role.Button
+            ) {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                onClick()
+            }
+            .padding(horizontal = Dimens.spacing16),
+        contentAlignment = Alignment.Center
+    ) {
+        if (isLoading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(Dimens.iconM),
+                color = Color.White,
+                strokeWidth = Dimens.spacing2
+            )
+        } else {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.ic_google_logo),
+                    contentDescription = "Google",
+                    modifier = Modifier.size(Dimens.iconM)
+                )
+                Spacer(modifier = Modifier.width(Dimens.spacing12))
+                Text(
+                    text = "Continue with Google",
+                    style = AppTypography.labelLarge.copy(
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 15.sp,
+                        color = Color.White
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }

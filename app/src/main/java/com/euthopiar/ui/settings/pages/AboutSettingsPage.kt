@@ -139,7 +139,7 @@ fun AboutSettingsPage(
                     Image(
                         painter = painterResource(R.drawable.app_logo),
                         contentDescription = "Cinemo logo",
-                        contentScale = ContentScale.Crop,
+                        contentScale = ContentScale.Fit,
                         modifier = Modifier
                             .fillMaxSize()
                             .clip(RoundedCornerShape(SettingsTokens.RadiusTileEmblem))
