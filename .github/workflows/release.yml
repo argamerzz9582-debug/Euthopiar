@@ -27,5 +27,13 @@ jobs:
       - name: Verify Unit Tests Pass
         run: ./gradlew testDebugUnitTest --no-daemon
 
-      - name: Verify Clean Release Compile
+      - name: Build Release APK
         run: ./gradlew assembleRelease --no-daemon
+
+      - name: Upload Release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: euthopiar-release-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 30
