@@ -298,7 +298,7 @@ fun getAllSettingsSearchEntries(): List<SettingsSearchEntry> = listOf(
     ),
     SettingsSearchEntry(
         id = "about_euthopiar",
-        title = "About Euthopiar",
+        title = "About Cinemo",
         description = "App version, open-source licenses, GitHub repository and acknowledgments",
         category = SettingsCategory.About,
         page = SettingsPage.About,
@@ -335,7 +335,7 @@ fun getAllSettingsSearchEntries(): List<SettingsSearchEntry> = listOf(
     SettingsSearchEntry(
         id = "bmac_supporters_wall",
         title = "BMAC Supporters Wall",
-        description = "View Buy Me a Coffee members and donators supporting Euthopiar",
+        description = "View Buy Me a Coffee members and donators supporting Cinemo",
         category = SettingsCategory.Ecosystem,
         page = SettingsPage.Supporters,
         keywords = listOf("members", "donators", "supporters", "wall", "bmac", "buy me a coffee"),
@@ -343,7 +343,7 @@ fun getAllSettingsSearchEntries(): List<SettingsSearchEntry> = listOf(
     ),
     SettingsSearchEntry(
         id = "support_euthopiar",
-        title = "Support Euthopiar",
+        title = "Support Cinemo",
         description = "Buy me a coffee and help keep the application free",
         category = SettingsCategory.About,
         page = SettingsPage.About,

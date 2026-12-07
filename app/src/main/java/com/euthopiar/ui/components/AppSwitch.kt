@@ -17,7 +17,7 @@ import com.euthopiar.ui.theme.TextSecondary
 import com.euthopiar.ui.theme.TextTertiary
 
 /**
- * Standard token-coloured Switch for settings and toggles across Euthopiar.
+ * Standard token-coloured Switch for settings and toggles across Cinemo.
  * Uses Accent for active state, SurfaceHigh/Outline for inactive state.
  */
 @Composable

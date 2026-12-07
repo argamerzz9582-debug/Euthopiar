@@ -1,17 +1,17 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:E50914,50:8A0710,100:141414&height=230&section=header&text=EUTHOPIAR&fontSize=76&fontColor=ffffff&fontAlignY=38&desc=Movies%20%C2%B7%20Series%20%C2%B7%20Anime%20%E2%80%94%20one%20beautiful%20app&descAlignY=60&descSize=20&animation=fadeIn" width="100%" alt="Euthopiar banner"/>
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:E50914,50:8A0710,100:141414&height=230&section=header&text=CINEMO&fontSize=76&fontColor=ffffff&fontAlignY=38&desc=Movies%20%C2%B7%20Series%20%C2%B7%20Anime%20%E2%80%94%20one%20beautiful%20app&descAlignY=60&descSize=20&animation=fadeIn" width="100%" alt="Cinemo banner"/>
 
-<img src="screenshots/logo.jpg" width="150" alt="Euthopiar logo" style="border-radius:32px"/>
+<img src="screenshots/logo.jpg" width="150" alt="Cinemo logo" style="border-radius:32px"/>
 
-<a href="https://github.com/TheARCreactorGUY/Euthopiar/releases/latest">
+<a href="https://github.com/argamerzz9582-debug/Euthopiar/releases/latest">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&duration=2800&pause=900&color=E50914&center=true&vCenter=true&width=640&lines=Stream+smarter.+Binge+harder.;Netflix-style+UI.+Zero+clutter.;Movies.+Series.+Anime.+One+app.;Plugin+powered+via+Nuvio." alt="Typing animation"/>
 </a>
 
 <br/>
 
-[![Latest Release](https://img.shields.io/badge/Release-v1.7.1-E50914?style=for-the-badge&logo=github&logoColor=white)](https://github.com/TheARCreactorGUY/Euthopiar/releases/latest)
-[![Platform](https://img.shields.io/badge/Android-Available-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/TheARCreactorGUY/Euthopiar/releases/latest)
+[![Latest Release](https://img.shields.io/badge/Release-v1.7.2-E50914?style=for-the-badge&logo=github&logoColor=white)](https://github.com/argamerzz9582-debug/Euthopiar/releases/latest)
+[![Platform](https://img.shields.io/badge/Android-Available-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/argamerzz9582-debug/Euthopiar/releases/latest)
 [![Android TV](https://img.shields.io/badge/Android%20TV-Available-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/TheARCreactorGUY/EuthopiarTV)
 [![Kotlin](https://img.shields.io/badge/Kotlin-100%25-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![Open Source](https://img.shields.io/badge/Open%20Source-Yes-brightgreen?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](https://github.com/TheARCreactorGUY/Euthopiar)
@@ -26,8 +26,8 @@
 
 <br/>
 
-[![Download APK](https://img.shields.io/badge/⬇%20%20DOWNLOAD%20APK-E50914?style=for-the-badge&logoColor=white&labelColor=141414)](https://github.com/TheARCreactorGUY/Euthopiar/releases/latest)
-[![All Releases](https://img.shields.io/badge/📦%20%20ALL%20RELEASES-141414?style=for-the-badge&logoColor=white&labelColor=E50914)](https://github.com/TheARCreactorGUY/Euthopiar/releases)
+[![Download APK](https://img.shields.io/badge/⬇%20%20DOWNLOAD%20APK-E50914?style=for-the-badge&logoColor=white&labelColor=141414)](https://github.com/argamerzz9582-debug/Euthopiar/releases/latest)
+[![All Releases](https://img.shields.io/badge/📦%20%20ALL%20RELEASES-141414?style=for-the-badge&logoColor=white&labelColor=E50914)](https://github.com/argamerzz9582-debug/Euthopiar/releases)
 [![Support](https://img.shields.io/badge/☕%20%20SUPPORT-FFDD00?style=for-the-badge&logoColor=black&labelColor=000000)](https://buymeacoffee.com/TheARCreactorGUY)
 
 </div>
@@ -46,9 +46,9 @@
 
 <img src="https://capsule-render.vercel.app/api?type=rect&color=0:E50914,100:141414&height=3&section=header" width="100%" alt="divider"/>
 
-## 🎬 What is Euthopiar?
+## 🎬 What is Cinemo?
 
-> **Euthopiar** is a modern, Netflix-style Android app for discovering and watching **movies, TV series and anime**.
+> **Cinemo** is a modern, Netflix-style Android app for discovering and watching **movies, TV series and anime**.
 > Dark cinematic design. Huge posters. Buttery navigation. Find something to watch in **seconds**, not minutes.
 
 <table>
@@ -129,7 +129,7 @@ Precision 2.0px Lucide iconography, 3-tier dynamic card scaling (`Compact`, `Bal
 
 ### ✅ Modular & Extensible Architecture
 
-Euthopiar provides a flexible plugin engine supporting custom and community-maintained provider manifests. You can connect your manifest directly within the app:
+Cinemo provides a flexible plugin engine supporting custom and community-maintained provider manifests. You can connect your manifest directly within the app:
 
 **Settings → Plugins → Add Manifest**
 
@@ -137,7 +137,7 @@ Euthopiar provides a flexible plugin engine supporting custom and community-main
 
 ```mermaid
 flowchart LR
-    A([📱 Euthopiar]) -->|configures manifest| B[🔌 Plugin Engine]
+    A([📱 Cinemo]) -->|configures manifest| B[🔌 Plugin Engine]
     B --> C[(🌐 Custom Providers)]
     C -->|metadata & streams| A
     A --> D[▶️ Player]
@@ -153,17 +153,17 @@ flowchart LR
 
 <table>
 <tr>
-<td align="center" width="20%"><h2>1️⃣</h2><sub>Open the <b><a href="https://github.com/TheARCreactorGUY/Euthopiar/releases/latest">Latest Release</a></b></sub></td>
+<td align="center" width="20%"><h2>1️⃣</h2><sub>Open the <b><a href="https://github.com/argamerzz9582-debug/Euthopiar/releases/latest">Latest Release</a></b></sub></td>
 <td align="center" width="20%"><h2>2️⃣</h2><sub>Download the <b>.apk</b></sub></td>
 <td align="center" width="20%"><h2>3️⃣</h2><sub>Open it & allow <i>“Install from unknown sources”</i></sub></td>
-<td align="center" width="20%"><h2>4️⃣</h2><sub>Launch Euthopiar 🍿</sub></td>
+<td align="center" width="20%"><h2>4️⃣</h2><sub>Launch Cinemo 🍿</sub></td>
 <td align="center" width="20%"><h2>5️⃣</h2><sub>Follow the 3-step setup walkthrough to add plugins 🔌</sub></td>
 </tr>
 </table>
 
 <div align="center">
 
-[![Download Latest](https://img.shields.io/badge/⬇%20%20GET%20v1.7.1-E50914?style=for-the-badge)](https://github.com/TheARCreactorGUY/Euthopiar/releases/latest)
+[![Download Latest](https://img.shields.io/badge/⬇%20%20GET%20v1.7.2-E50914?style=for-the-badge)](https://github.com/argamerzz9582-debug/Euthopiar/releases/latest)
 
 </div>
 
@@ -173,9 +173,11 @@ flowchart LR
 
 Download the APK built from this repository, or browse its GitHub Releases:
 
-- [⬇️ Download this repository's Euthopiar v1.7.1 APK](https://github.com/argamerzz9582-debug/Euthopiar/releases/download/v1.7.1/Euthopiar-v1.7.1.apk)
+- [⬇️ Download this repository's Cinemo v1.7.2 APK](https://github.com/argamerzz9582-debug/Euthopiar/releases/download/v1.7.2/Cinemo-v1.7.2.apk)
 - [View all releases for this repository](https://github.com/argamerzz9582-debug/Euthopiar/releases)
-- [View the APK build workflow run](https://github.com/argamerzz9582-debug/Euthopiar/actions/runs/47834555183)
+- [View the APK build workflow run](https://github.com/argamerzz9582-debug/Euthopiar/actions/workflows/release.yml)
+
+> Cinemo uses the Android package ID `com.cinemo`. It installs separately from the previous Euthopiar app; app data is not migrated automatically.
 
 <br/>
 
@@ -183,7 +185,7 @@ Download the APK built from this repository, or browse its GitHub Releases:
 
 | Platform | Status |
 |---|---|
-| 📱 **Android Smartphone App** | ✅ **Available now**, [Download](https://github.com/TheARCreactorGUY/Euthopiar/releases/latest) |
+| 📱 **Android Smartphone App** | ✅ **Available now**, [Download](https://github.com/argamerzz9582-debug/Euthopiar/releases/latest) |
 | 📺 **Android TV App** | ✅ **Released & Available now**, [GitHub Repo](https://github.com/TheARCreactorGUY/EuthopiarTV) · [Download TV Release](https://github.com/TheARCreactorGUY/EuthopiarTV/releases/latest) |
 
 <br/>
@@ -238,7 +240,7 @@ cd Euthopiar
 ## ❓ FAQ
 
 <details>
-<summary><b>Is Euthopiar free?</b></summary>
+<summary><b>Is Cinemo free?</b></summary>
 
 <br/>
 
@@ -251,7 +253,7 @@ Yes. Free and open source, no strings attached.
 
 <br/>
 
-Euthopiar works with Nuvio-compatible plugins. Add the manifest link in **Settings → Plugins → Add Manifest**.
+Cinemo works with Nuvio-compatible plugins. Add the manifest link in **Settings → Plugins → Add Manifest**.
 
 </details>
 
@@ -277,15 +279,15 @@ Euthopiar works with Nuvio-compatible plugins. Add the manifest link in **Settin
 
 ## ⚠️ Disclaimer
 
-> Euthopiar does **not** host or store any media. Content is provided by third-party plugins/sources added by the user. Please respect copyright laws in your country.
+> Cinemo does **not** host or store any media. Content is provided by third-party plugins/sources added by the user. Please respect copyright laws in your country.
 
-> *Euthopiar uses Trakt but is not endorsed or certified by Trakt.*
+> *Cinemo uses Trakt but is not endorsed or certified by Trakt.*
 
 <br/>
 
 ## ☕ Support the Project
 
-Euthopiar is **free and open source**. If you enjoy it, buying me a coffee helps keep the app alive and growing!
+Cinemo is **free and open source**. If you enjoy it, buying me a coffee helps keep the app alive and growing!
 
 <div align="center">
 

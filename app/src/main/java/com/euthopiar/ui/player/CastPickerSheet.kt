@@ -234,7 +234,7 @@ fun CastPickerSheet(
             if (pairedTv != null) {
                 val effectiveHandoff = handoffContext ?: TvHandoffPayload(
                     mediaId = mediaTitle.ifBlank { "direct_stream" },
-                    title = mediaTitle.ifBlank { "Euthopiar Stream" },
+                    title = mediaTitle.ifBlank { "Cinemo Stream" },
                     mediaType = "MOVIE",
                     streamUrl = streamSource?.url,
                     streamHeaders = streamSource?.headers ?: emptyMap(),

@@ -53,7 +53,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Standardized High-Fidelity Physics & Motion System for Euthopiar v1.4.0.
+ * Standardized High-Fidelity Physics & Motion System for Cinemo v1.4.0.
  * GPU-only transforms (`graphicsLayer`), asymmetric enter/exit timing, interruptible springs,
  * origin-aware popovers, and strict `LocalReduceMotion` accessibility compliance.
  */

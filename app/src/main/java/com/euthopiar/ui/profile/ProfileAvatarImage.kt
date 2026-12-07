@@ -32,7 +32,7 @@ import com.euthopiar.ui.theme.EuthopiarColors
 import com.euthopiar.ui.theme.EuthopiarGlassTokens
 
 /**
- * Universal circular profile avatar component for Euthopiar.
+ * Universal circular profile avatar component for Cinemo.
  * Seamlessly resolves 8 preset avatars from assets/profiles/, custom cropped user uploads,
  * legacy preset drawables, and URI schemes.
  */

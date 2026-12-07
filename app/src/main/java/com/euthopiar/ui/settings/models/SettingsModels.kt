@@ -89,7 +89,7 @@ enum class SettingsPage(
     Supporters(
         route = "settings/supporters",
         title = "BMAC Supporters",
-        subtitle = "Members & donators supporting Euthopiar",
+        subtitle = "Members & donators supporting Cinemo",
         category = SettingsCategory.Ecosystem,
         icon = androidx.compose.material.icons.Icons.Outlined.Coffee
     ),
@@ -109,7 +109,7 @@ enum class SettingsPage(
     ),
     About(
         route = "settings/about",
-        title = "About Euthopiar",
+        title = "About Cinemo",
         subtitle = "Build info, licenses and project links",
         category = SettingsCategory.About,
         icon = androidx.compose.material.icons.Icons.Outlined.Info

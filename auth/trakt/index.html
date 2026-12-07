@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Euthopiar - Trakt Authorization</title>
+    <title>Cinemo - Trakt Authorization</title>
     <style>
         body {
             margin: 0;
@@ -76,12 +76,12 @@
         <div class="spinner"></div>
         <div class="logo">EUTHOPIAR</div>
         <h2>Authorizing Trakt.tv...</h2>
-        <p>Connecting your account to Euthopiar. If the app does not open automatically, tap the button below.</p>
-        <a href="#" id="open-app-btn" class="btn">Open Euthopiar</a>
+        <p>Connecting your account to Cinemo. If the app does not open automatically, tap the button below.</p>
+        <a href="#" id="open-app-btn" class="btn">Open Cinemo</a>
     </div>
 
     <script>
-        // Forward query parameters (code, state) to Euthopiar custom deep link scheme
+        // Forward query parameters (code, state) to Cinemo custom deep link scheme
         const searchParams = window.location.search;
         const appDeepLink = "Euthopiar://auth/trakt" + searchParams;
         document.getElementById("open-app-btn").href = appDeepLink;

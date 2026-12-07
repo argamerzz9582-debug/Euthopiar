@@ -52,7 +52,7 @@ data class BackupInspectionResult(
 )
 
 /**
- * Enterprise-grade Configuration Backup & Restore Manager for Euthopiar.
+ * Enterprise-grade Configuration Backup & Restore Manager for Cinemo.
  *
  * Architectural Guarantees:
  * 1. Comprehensive State Coverage: Backs up Preferences, User Profiles & Passwords (PINs & pinHash),
@@ -261,7 +261,7 @@ class ConfigurationBackupManager(private val context: Context) {
 
             // 10. Construct Root Backup Envelope
             val root = JSONObject().apply {
-                put("app", "Euthopiar")
+                put("app", "Cinemo")
                 put("version", BACKUP_VERSION)
                 put("exportedAt", System.currentTimeMillis())
                 put("appVersion", appVersion)
@@ -354,10 +354,10 @@ class ConfigurationBackupManager(private val context: Context) {
                 )
             }
 
-            if (root.optString("app") != "Euthopiar") {
+            if (root.optString("app") !in setOf("Cinemo", "Euthopiar")) {
                 return@withContext BackupInspectionResult(
                     isValid = false,
-                    errorMessage = "Selected file is not a valid Euthopiar configuration backup"
+                    errorMessage = "Selected file is not a valid Cinemo configuration backup"
                 )
             }
 

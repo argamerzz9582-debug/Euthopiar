@@ -631,9 +631,9 @@ fun SettingsRootScreen(
                     val appVersionCaption = remember(context) {
                         try {
                             val ver = context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.0.0"
-                            "Euthopiar v$ver (Production)"
+                            "Cinemo v$ver (Production)"
                         } catch (_: Exception) {
-                            "Euthopiar (Production)"
+                            "Cinemo (Production)"
                         }
                     }
                     Box(

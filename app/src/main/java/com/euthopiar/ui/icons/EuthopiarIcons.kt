@@ -19,7 +19,7 @@ import com.euthopiar.ui.theme.Dimens
 import com.euthopiar.ui.theme.TextSecondary
 
 /**
- * Custom navbar icons for Euthopiar. 24x24 viewport, rounded 1.75 stroke for the
+ * Custom navbar icons for Cinemo. 24x24 viewport, rounded 1.75 stroke for the
  * unselected (outlined) state, solid/bolder for the selected (filled) state.
  *
  * Colors are placeholders (black); the real color comes from Icon(tint = ...).

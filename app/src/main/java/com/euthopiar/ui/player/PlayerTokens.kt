@@ -87,7 +87,7 @@ private fun isInSeparateComposeWindow(context: Context, view: View): Boolean {
 }
 
 /**
- * Standard Design Tokens and Glass Recipes for the Euthopiar Video Player.
+ * Standard Design Tokens and Glass Recipes for the Cinemo Video Player.
  * Defined once, referenced everywhere across player controls, overlays, panels and dialogs.
  */
 object PlayerTokens {

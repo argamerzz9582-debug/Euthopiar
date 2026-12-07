@@ -12,7 +12,7 @@ import java.io.File
 import java.io.FileOutputStream
 
 /**
- * Manages user-uploaded custom profile avatar images for Euthopiar.
+ * Manages user-uploaded custom profile avatar images for Cinemo.
  * Keeps up to 3 recent custom uploads for quick reuse and safely scraps older unused ones.
  */
 object CustomAvatarRepository {

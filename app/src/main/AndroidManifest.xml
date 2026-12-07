@@ -44,14 +44,14 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
-        android:theme="@style/Theme.Euthopiar">
+        android:theme="@style/Theme.Cinemo">
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:supportsPictureInPicture="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
-            android:theme="@style/Theme.Euthopiar">
+            android:theme="@style/Theme.Cinemo">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -69,11 +69,19 @@
                     android:host="auth"
                     android:pathPrefix="/simkl" />
                 <data
+                    android:scheme="cinemo"
+                    android:host="auth"
+                    android:pathPrefix="/simkl" />
+                <data
                     android:scheme="Euthopiar"
                     android:host="auth"
                     android:pathPrefix="/trakt" />
                 <data
                     android:scheme="euthopiar"
+                    android:host="auth"
+                    android:pathPrefix="/trakt" />
+                <data
+                    android:scheme="cinemo"
                     android:host="auth"
                     android:pathPrefix="/trakt" />
                 <data
@@ -90,6 +98,9 @@
                     android:host="gift" />
                 <data
                     android:scheme="Euthopiar"
+                    android:host="gift" />
+                <data
+                    android:scheme="cinemo"
                     android:host="gift" />
             </intent-filter>
             <intent-filter android:autoVerify="true">

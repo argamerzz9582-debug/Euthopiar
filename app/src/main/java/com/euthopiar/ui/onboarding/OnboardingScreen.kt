@@ -162,11 +162,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Redesigned 3-Page First-Launch Onboarding Flow for Euthopiar.
+ * Redesigned 3-Page First-Launch Onboarding Flow for Cinemo.
  *
  * Page 1: Welcome (Edge-to-edge drifting poster collage + manifesto + "Get started" pill)
  * Page 2: Profile Creation (Full-screen Settings profile component)
- * Page 3: Customize (Live preview card + mini navbar + Posters & Appearance segmented controls + "Enter Euthopiar" pill)
+ * Page 3: Customize (Live preview card + mini navbar + Posters & Appearance segmented controls + "Enter Cinemo" pill)
  */
 @Composable
 fun OnboardingScreen(
@@ -1518,7 +1518,7 @@ private fun OnboardingPage2Profile(
  * - Posters choice block (CardScaleMode segmented control)
  * - Appearance choice block (Dark vs AMOLED segmented control, applies live)
  * - Removed Navigation block
- * - Pinned 52 dp white pill "Enter Euthopiar" with spinner on loading
+ * - Pinned 52 dp white pill "Enter Cinemo" with spinner on loading
  */
 private fun getRegionFlag(preset: ContentRegionPreset): String = getRegionCode(preset)
 
@@ -2036,7 +2036,7 @@ private fun OnboardingPage3Customize(
             }
         }
 
-        // Pinned Bottom Button: "Enter Euthopiar"
+        // Pinned Bottom Button: "Enter Cinemo"
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -2055,7 +2055,7 @@ private fun OnboardingPage3Customize(
         ) {
             Box(modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth()) {
                 OnboardingWhitePillButton(
-                    text = "Enter Euthopiar",
+                    text = "Enter Cinemo",
                     isLoading = isSubmitting,
                     onClick = onEnterSanctuary,
                 )

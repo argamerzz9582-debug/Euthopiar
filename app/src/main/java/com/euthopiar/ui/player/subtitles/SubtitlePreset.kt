@@ -1,7 +1,7 @@
 package com.euthopiar.ui.player.subtitles
 
 /**
- * Subtitle styling presets conforming to the Euthopiar UX Guide.
+ * Subtitle styling presets conforming to the Cinemo UX Guide.
  * Presets: Default (18sp, White, outline), Large (22sp, White, outline), High contrast (22sp, Yellow, background, outline).
  */
 enum class SubtitlePreset(

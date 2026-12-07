@@ -103,7 +103,7 @@ object SmartCachePolicy {
 }
 
 /**
- * Central Smart Cache Manager for Euthopiar.
+ * Central Smart Cache Manager for Cinemo.
  *
  * Critical safety invariants:
  * 1. NEVER directly delete individual files or directories inside live DiskLruCache stores
