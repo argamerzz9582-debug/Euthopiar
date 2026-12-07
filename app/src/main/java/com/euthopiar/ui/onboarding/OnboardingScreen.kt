@@ -58,16 +58,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -102,7 +97,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -198,9 +192,6 @@ fun OnboardingScreen(
     val syncManager = remember { SupabaseSyncManager.getInstance(context) }
     var isSigningInWithGoogle by remember { mutableStateOf(false) }
     var googleSignInError by remember { mutableStateOf<String?>(null) }
-    var isSigningInWithEmail by remember { mutableStateOf(false) }
-    var emailSignInError by remember { mutableStateOf<String?>(null) }
-    var showEmailAuthDialog by remember { mutableStateOf(false) }
 
     // Page 2: Profile Creation State
     var profileName by remember { mutableStateOf("") }
@@ -398,7 +389,6 @@ fun OnboardingScreen(
                         topRowPosters = postersState.topRowPosters,
                         bottomRowPosters = postersState.bottomRowPosters,
                         isLoading = postersState.isLoading,
-                        isSigningIn = isSigningInWithEmail,
                         isGoogleSigningIn = isSigningInWithGoogle,
                         signInError = googleSignInError,
                         onGoogleSignIn = {
@@ -419,13 +409,8 @@ fun OnboardingScreen(
                                 }
                             }
                         },
-                        onEmailSignIn = {
-                            emailSignInError = null
-                            showEmailAuthDialog = true
-                        },
                         onGetStarted = {
                             executeDebounced {
-                                emailSignInError = null
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                 navigateToPage(1)
                             }
@@ -483,104 +468,25 @@ fun OnboardingScreen(
                 }
             }
         }
-        if (showEmailAuthDialog) {
-            OnboardingEmailAuthDialog(
-                isLoading = isSigningInWithEmail,
-                error = emailSignInError,
-                onDismiss = { if (!isSigningInWithEmail) showEmailAuthDialog = false },
-                onSubmit = { email, password, createAccount ->
-                    emailSignInError = null
-                    isSigningInWithEmail = true
-                    coroutineScope.launch {
-                        val result = syncManager.signInWithEmailPassword(email, password, createAccount)
-                        isSigningInWithEmail = false
-                        result.onSuccess { session ->
-                            showEmailAuthDialog = false
-                            prepareProfileForSignedInSession(session)
-                        }.onFailure { error ->
-                            emailSignInError = error.message ?: "Email sign-in failed. Please try again."
-                        }
-                    }
-                }
-            )
-        }
     }
 }
 
 @Composable
-private fun OnboardingEmailAuthDialog(
-    isLoading: Boolean,
-    error: String?,
-    onDismiss: () -> Unit,
-    onSubmit: (email: String, password: String, createAccount: Boolean) -> Unit,
-) {
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var createAccount by remember { mutableStateOf(false) }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(if (createAccount) "Create your account" else "Continue with email") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacing8)) {
-                Text(
-                    text = if (createAccount) "Create a Cinemo account with your email and password."
-                    else "Sign in to your Cinemo account.",
-                    style = AppGlassTypography.body.copy(color = EuthopiarColors.TextWhite72),
-                )
-                OutlinedTextField(
-                    value = email,
-                    onValueChange = { email = it },
-                    label = { Text("Email") },
-                    singleLine = true,
-                    enabled = !isLoading,
-                )
-                OutlinedTextField(
-                    value = password,
-                    onValueChange = { password = it },
-                    label = { Text("Password") },
-                    visualTransformation = PasswordVisualTransformation(),
-                    singleLine = true,
-                    enabled = !isLoading,
-                )
-                if (!error.isNullOrBlank()) {
-                    Text(
-                        text = error,
-                        style = AppGlassTypography.caption.copy(color = EuthopiarColors.DestructiveText),
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = { onSubmit(email.trim(), password, createAccount) },
-                enabled = !isLoading && email.isNotBlank() && password.length >= 6,
-            ) {
-                if (isLoading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(Dimens.iconM),
-                        color = Color.White,
-                        strokeWidth = Dimens.spacing2,
-                    )
-                } else {
-                    Text(if (createAccount) "Create account" else "Sign in")
-                }
-            }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = { createAccount = !createAccount },
-                enabled = !isLoading,
-            ) {
-                Text(if (createAccount) "Have an account? Sign in" else "Create account")
-            }
-        },
-    )
+private fun OnboardingAuthDivider(modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacing8),
+    ) {
+        HorizontalDivider(modifier = Modifier.weight(1f), color = EuthopiarColors.HairlineBorder)
+        Text("OR", style = AppTypography.labelSmall.copy(color = EuthopiarColors.TextWhite42))
+        HorizontalDivider(modifier = Modifier.weight(1f), color = EuthopiarColors.HairlineBorder)
+    }
 }
 
 /**
  * PAGE 1: WELCOME
- * Full-bleed poster collage + email account and guest actions.
+ * Full-bleed poster collage + Google sign-in and guest access.
  */
 @Composable
 private fun OnboardingPage1Welcome(
@@ -588,11 +494,9 @@ private fun OnboardingPage1Welcome(
     topRowPosters: List<ShowcasePosterItem> = ShowcaseRowTop,
     bottomRowPosters: List<ShowcasePosterItem> = ShowcaseRowBottom,
     isLoading: Boolean = false,
-    isSigningIn: Boolean = false,
     isGoogleSigningIn: Boolean = false,
     signInError: String? = null,
     onGoogleSignIn: () -> Unit = {},
-    onEmailSignIn: () -> Unit = {},
     onGetStarted: () -> Unit,
 ) {
     val windowDims = rememberWindowDimensions()
@@ -660,17 +564,14 @@ private fun OnboardingPage1Welcome(
 
                     Spacer(modifier = Modifier.height(if (windowDims.isCompactHeight) Dimens.spacing16 else Dimens.spacing24))
 
+                    Text(
+                        text = "Sign in to sync your watchlist",
+                        style = AppTypography.labelMedium.copy(color = EuthopiarColors.TextWhite72),
+                        modifier = Modifier.padding(bottom = Dimens.spacing8),
+                    )
                     OnboardingGoogleSignInButton(
                         isLoading = isGoogleSigningIn,
                         onClick = onGoogleSignIn,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Spacer(modifier = Modifier.height(Dimens.spacing8))
-
-                    OnboardingEmailSignInButton(
-                        isLoading = isSigningIn,
-                        onClick = onEmailSignIn,
                         modifier = Modifier.fillMaxWidth()
                     )
 
@@ -684,12 +585,12 @@ private fun OnboardingPage1Welcome(
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(Dimens.spacing12))
-
+                    OnboardingAuthDivider(modifier = Modifier.padding(vertical = Dimens.spacing12))
                     OnboardingWhitePillButton(
-                        text = "Continue as Guest",
+                        text = "Explore as Guest",
                         onClick = onGetStarted,
                         modifier = Modifier.fillMaxWidth(),
+                        enabled = !isGoogleSigningIn,
                     )
                 }
             }
@@ -741,17 +642,14 @@ private fun OnboardingPage1Welcome(
 
                 Spacer(modifier = Modifier.height(Dimens.spacing24))
 
+                Text(
+                    text = "Sign in to sync your watchlist",
+                    style = AppTypography.labelMedium.copy(color = EuthopiarColors.TextWhite72),
+                    modifier = Modifier.padding(bottom = Dimens.spacing8),
+                )
                 OnboardingGoogleSignInButton(
                     isLoading = isGoogleSigningIn,
                     onClick = onGoogleSignIn,
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                Spacer(modifier = Modifier.height(Dimens.spacing8))
-
-                OnboardingEmailSignInButton(
-                    isLoading = isSigningIn,
-                    onClick = onEmailSignIn,
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -765,12 +663,12 @@ private fun OnboardingPage1Welcome(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(Dimens.spacing12))
-
+                OnboardingAuthDivider(modifier = Modifier.padding(vertical = Dimens.spacing12))
                 OnboardingWhitePillButton(
-                    text = "Continue as Guest",
+                    text = "Explore as Guest",
                     onClick = onGetStarted,
                     modifier = Modifier.fillMaxWidth(),
+                    enabled = !isGoogleSigningIn,
                 )
             }
         }
@@ -2543,81 +2441,6 @@ fun OnboardingGoogleSignInButton(
                 Spacer(modifier = Modifier.width(Dimens.spacing12))
                 Text(
                     text = "Continue with Google",
-                    style = AppTypography.labelLarge.copy(
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 15.sp,
-                        color = Color.White
-                    ),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun OnboardingEmailSignInButton(
-    isLoading: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val haptic = LocalHapticFeedback.current
-    val reduceMotion = LocalReduceMotion.current
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val pressScale by animateFloatAsState(
-        targetValue = if (isPressed && !reduceMotion) EuthopiarMotionTokens.PressScaleCard else 1f,
-        animationSpec = if (reduceMotion) snap() else EuthopiarMotionTokens.SpringPress,
-        label = "emailBtnScale"
-    )
-
-    Box(
-        modifier = modifier
-            .height(52.dp)
-            .graphicsLayer {
-                scaleX = pressScale
-                scaleY = pressScale
-            }
-            .clip(CircleShape)
-            .background(EuthopiarColors.SurfaceSubtle)
-            .border(
-                width = Dimens.HairlineWidth,
-                color = EuthopiarColors.HairlineBorder,
-                shape = CircleShape
-            )
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                enabled = !isLoading,
-                role = Role.Button
-            ) {
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                onClick()
-            }
-            .padding(horizontal = Dimens.spacing16),
-        contentAlignment = Alignment.Center
-    ) {
-        if (isLoading) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(Dimens.iconM),
-                color = Color.White,
-                strokeWidth = Dimens.spacing2
-            )
-        } else {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Email,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(Dimens.iconM)
-                )
-                Spacer(modifier = Modifier.width(Dimens.spacing12))
-                Text(
-                    text = "Continue with email",
                     style = AppTypography.labelLarge.copy(
                         fontWeight = FontWeight.Medium,
                         fontSize = 15.sp,
