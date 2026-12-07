@@ -171,11 +171,11 @@ flowchart LR
 
 ## 📦 Releases
 
-Download the APK built from this repository, the published v1.7.1 APK, or browse the full release history:
+Download the APK built from this repository, or browse its GitHub Releases:
 
-- [⬇️ Download APK built from this repository](https://github.com/argamerzz9582-debug/Euthopiar/actions/runs/47834555183) (open the `euthopiar-release-apk` artifact; available for 30 days)
-- [Download published Euthopiar v1.7.1 APK](https://github.com/TheARCreactorGUY/Euthopiar/releases/download/v1.7.1/Euthopiar-v1.7.1.apk)
-- [View all releases](https://github.com/TheARCreactorGUY/Euthopiar/releases)
+- [⬇️ Download this repository's Euthopiar v1.7.1 APK](https://github.com/argamerzz9582-debug/Euthopiar/releases/download/v1.7.1/Euthopiar-v1.7.1.apk)
+- [View all releases for this repository](https://github.com/argamerzz9582-debug/Euthopiar/releases)
+- [View the APK build workflow run](https://github.com/argamerzz9582-debug/Euthopiar/actions/runs/47834555183)
 
 <br/>
 
