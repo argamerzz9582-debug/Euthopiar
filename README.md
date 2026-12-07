@@ -177,7 +177,7 @@ Download the APK built from this repository, or browse its GitHub Releases:
 - [View all releases for this repository](https://github.com/argamerzz9582-debug/Euthopiar/releases)
 - [View the APK build workflow run](https://github.com/argamerzz9582-debug/Euthopiar/actions/workflows/release.yml)
 
-> Cinemo uses the Android package ID `com.cinemo`. It installs separately from the previous Euthopiar app; app data is not migrated automatically.
+> Cinemo uses the Android package ID `com.cinemo`. It installs separately from the previous Cinemo app; app data is not migrated automatically.
 
 <br/>
 
@@ -194,7 +194,7 @@ Download the APK built from this repository, or browse its GitHub Releases:
 
 ```bash
 git clone https://github.com/TheARCreactorGUY/Euthopiar.git
-cd Euthopiar
+cd Cinemo
 ./gradlew assembleDebug
 ```
 
@@ -231,7 +231,7 @@ cd Euthopiar
 - [x] 🎨 High-craft Lucide vector design system & Material You monochrome icon
 - [x] 🔑 Email/password Cinemo Cloud Account & real-time cross-device sync
 - [x] 📐 Dynamic 3-tier card scaling & inline IMDb rating badges
-- [x] 📺 **Android TV app** — Released! ([TheARCreactorGUY/EuthopiarTV](https://github.com/TheARCreactorGUY/EuthopiarTV))
+- [x] 📺 **Android TV app** — Released! ([TheARCreactorGUY/CinemoTV](https://github.com/TheARCreactorGUY/EuthopiarTV))
 - [x] 📲 **Mobile ↔ Android TV Companion** (Smart Hybrid Handoff, Live D-Pad Remote, Phone Keyboard & Config Push)
 - [x] 🧹 **Smart Auto-Cache Engine & P2P Stream Control**
 - [ ] 🎨 More themes & customization

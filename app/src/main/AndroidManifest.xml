@@ -35,7 +35,7 @@
     </queries>
 
     <application
-        android:name=".EuthopiarApp"
+        android:name=".CinemoApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -61,11 +61,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
-                    android:scheme="Euthopiar"
-                    android:host="auth"
-                    android:pathPrefix="/simkl" />
-                <data
-                    android:scheme="euthopiar"
+                    android:scheme="Cinemo"
                     android:host="auth"
                     android:pathPrefix="/simkl" />
                 <data
@@ -73,11 +69,15 @@
                     android:host="auth"
                     android:pathPrefix="/simkl" />
                 <data
-                    android:scheme="Euthopiar"
+                    android:scheme="cinemo"
+                    android:host="auth"
+                    android:pathPrefix="/simkl" />
+                <data
+                    android:scheme="Cinemo"
                     android:host="auth"
                     android:pathPrefix="/trakt" />
                 <data
-                    android:scheme="euthopiar"
+                    android:scheme="cinemo"
                     android:host="auth"
                     android:pathPrefix="/trakt" />
                 <data
@@ -91,17 +91,29 @@
                     android:scheme="http"
                     android:host="127.0.0.1" />
                 <data
-                    android:scheme="euthopiar-tv"
+                    android:scheme="cinemo-tv"
                     android:host="pair" />
                 <data
-                    android:scheme="euthopiar"
+                    android:scheme="cinemo"
                     android:host="gift" />
                 <data
-                    android:scheme="Euthopiar"
+                    android:scheme="Cinemo"
                     android:host="gift" />
                 <data
                     android:scheme="cinemo"
                     android:host="gift" />
+            </intent-filter>
+            <!-- Backward-compatible deep links already registered with OAuth providers and old gift codes. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="Euthopiar" android:host="auth" android:pathPrefix="/simkl" />
+                <data android:scheme="euthopiar" android:host="auth" android:pathPrefix="/simkl" />
+                <data android:scheme="Euthopiar" android:host="auth" android:pathPrefix="/trakt" />
+                <data android:scheme="euthopiar" android:host="auth" android:pathPrefix="/trakt" />
+                <data android:scheme="Euthopiar" android:host="gift" />
+                <data android:scheme="euthopiar" android:host="gift" />
             </intent-filter>
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
@@ -115,7 +127,7 @@
         </activity>
 
         <service
-            android:name="com.euthopiar.download.EuthopiarDownloadService"
+            android:name="com.cinemo.download.CinemoDownloadService"
             android:exported="false"
             android:foregroundServiceType="dataSync">
             <intent-filter>
@@ -124,6 +136,16 @@
             </intent-filter>
         </service>
 
+        <service
+            android:name="com.cinemo.download.CinemoDownloadJobService"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="false" />
+
+        <!-- Keep old component names until already-posted notifications and JobScheduler tasks expire. -->
+        <service
+            android:name="com.euthopiar.download.EuthopiarDownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
         <service
             android:name="com.euthopiar.download.EuthopiarDownloadJobService"
             android:permission="android.permission.BIND_JOB_SERVICE"

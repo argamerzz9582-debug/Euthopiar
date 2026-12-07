@@ -23,7 +23,7 @@ val configuredSupabasePublishableKey = localProperties.getProperty("SUPABASE_ANO
     ?: "sb_publishable_nhMYG4PjJoWq6hg1sPd2Zg_7g-hP4os"
 
 android {
-    namespace = "com.euthopiar.core"
+    namespace = "com.cinemo.core"
     compileSdk = 36
 
     defaultConfig {

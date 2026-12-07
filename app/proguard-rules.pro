@@ -24,13 +24,17 @@
 -keepclassmembers class <2>$<3> {
     kotlinx.serialization.KSerializer serializer(...);
 }
--keep @kotlinx.serialization.Serializable class com.euthopiar.** { *; }
--keep class com.euthopiar.**$Companion { *; }
--keep class com.euthopiar.**$$serializer { *; }
+-keep @kotlinx.serialization.Serializable class com.cinemo.** { *; }
+-keep class com.cinemo.**$Companion { *; }
+-keep class com.cinemo.**$$serializer { *; }
+
+# Preserve already-posted service notifications and JobScheduler component names across the namespace migration.
+-keep class com.euthopiar.download.EuthopiarDownloadService { *; }
+-keep class com.euthopiar.download.EuthopiarDownloadJobService { *; }
 
 # Keep Room Entities & DAOs
--keep @androidx.room.Entity class com.euthopiar.** { *; }
--keep @androidx.room.Dao interface com.euthopiar.** { *; }
+-keep @androidx.room.Entity class com.cinemo.** { *; }
+-keep @androidx.room.Dao interface com.cinemo.** { *; }
 
 # Suppress benign OkHttp / Conscrypt /BouncyCastle / JSR-305 warnings
 -dontwarn org.conscrypt.**

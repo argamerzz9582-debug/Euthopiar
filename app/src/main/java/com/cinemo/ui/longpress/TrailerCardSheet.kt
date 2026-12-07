@@ -1,0 +1,511 @@
+package com.cinemo.ui.longpress
+
+import android.content.Context
+import android.net.ConnectivityManager
+import android.os.PowerManager
+import androidx.activity.compose.BackHandler
+import androidx.annotation.OptIn
+import com.cinemo.core.repository.ProviderRepository
+import com.cinemo.ui.components.TrailerPlayerSurface
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeMute
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.PlaylistAdd
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.Info
+import com.cinemo.ui.icons.LucideIcons
+import androidx.compose.material.icons.rounded.Share
+import com.cinemo.ui.library.sanitizeTitle
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import com.cinemo.ui.theme.Accent
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.media3.common.MediaItem as ExoMediaItem
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
+import com.cinemo.ui.components.AppAsyncImage
+import com.cinemo.ui.theme.Dimens
+import com.cinemo.ui.theme.CinemoColors
+import com.cinemo.ui.theme.CinemoGlassTokens
+import com.cinemo.ui.theme.CinemoMotionTokens
+import com.cinemo.ui.theme.LocalAmoledMode
+import com.cinemo.ui.theme.LocalReduceMotion
+import com.cinemo.ui.theme.LocalWindowDimensions
+import com.cinemo.ui.theme.Motion
+import com.cinemo.ui.theme.ShapeCard
+import com.cinemo.ui.theme.ShapeFull
+import com.cinemo.ui.theme.adaptiveHorizontalSafePadding
+import com.cinemo.ui.theme.cinemoGlassCard
+import com.cinemo.ui.theme.pressable
+import kotlinx.coroutines.delay
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalDensity
+import kotlinx.coroutines.launch
+
+/**
+ * Style D: Trailer Preview Card
+ *
+ * Bottom sheet featuring an inline 16:9 trailer preview powered by Media3 ExoPlayer.
+ * Starts muted after 400ms delay, includes mute toggle, video close button,
+ * and quick actions below.
+ */
+@OptIn(UnstableApi::class)
+@Composable
+fun TrailerCardSheet(
+    item: SheetItem,
+    actions: SheetActions,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val coroutineScope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    val reduceMotion = LocalReduceMotion.current
+    val isAmoled = LocalAmoledMode.current
+    val sheetBg = if (isAmoled) CinemoColors.GlassFallbackAmoled else LongPressSheetBackground
+    val openAnim = remember { Animatable(0f) }
+    var dragOffsetY by remember { mutableFloatStateOf(0f) }
+    var isDismissing by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        if (reduceMotion) {
+            openAnim.snapTo(1f)
+        } else {
+            openAnim.animateTo(
+                targetValue = 1f,
+                animationSpec = CinemoMotionTokens.SpringSheet
+            )
+        }
+    }
+
+    val dismissWithAnim: () -> Unit = {
+        if (!isDismissing) {
+            isDismissing = true
+            coroutineScope.launch {
+                if (!reduceMotion) {
+                    openAnim.animateTo(
+                        targetValue = 0f,
+                        animationSpec = tween(durationMillis = Motion.DurationSheetExit, easing = Motion.DrawerCurve)
+                    )
+                }
+                onDismiss()
+            }
+        }
+    }
+
+    BackHandler { dismissWithAnim() }
+
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val maxHeight = (configuration.screenHeightDp * 0.88f).dp
+
+    var sheetHeightPx by remember { mutableFloatStateOf(0f) }
+
+    val powerManager = remember { context.getSystemService(Context.POWER_SERVICE) as? PowerManager }
+    val isPowerSaver = powerManager?.isPowerSaveMode == true
+    val connectivityManager = remember { context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager }
+    val isDataSaver = connectivityManager?.isActiveNetworkMetered == true
+
+    var resolvedTrailerUrl by remember(item.id, item.trailerUrl) { mutableStateOf(item.trailerUrl) }
+    var isResolvingTrailer by remember(item.id) { mutableStateOf(item.trailerUrl.isNullOrBlank()) }
+
+    LaunchedEffect(item.id) {
+        if (resolvedTrailerUrl.isNullOrBlank()) {
+            isResolvingTrailer = true
+            try {
+                val details = ProviderRepository.Default.getDetails(item.id, item.type)
+                resolvedTrailerUrl = details.trailerUrl
+            } catch (_: Exception) {
+            } finally {
+                isResolvingTrailer = false
+            }
+        }
+    }
+
+    val hasTrailer = !resolvedTrailerUrl.isNullOrBlank()
+    val canAutoplay = hasTrailer && !isPowerSaver && !isDataSaver
+
+    var isPlayerReady by remember { mutableStateOf(false) }
+    var isMuted by remember { mutableStateOf(true) }
+    var isVideoStopped by remember { mutableStateOf(!canAutoplay) }
+
+    LaunchedEffect(resolvedTrailerUrl) {
+        if (!resolvedTrailerUrl.isNullOrBlank() && !isPowerSaver && !isDataSaver) {
+            isVideoStopped = false
+        }
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        val animProgress = openAnim.value
+        val slideOffset = (sheetHeightPx.takeIf { it > 0f } ?: with(density) { 450.dp.toPx() }) * (1f - animProgress)
+        val totalOffsetY = slideOffset + dragOffsetY
+
+        SharedScrim(
+            onDismiss = dismissWithAnim,
+            scrimAlpha = 0.70f,
+            progress = animProgress
+        )
+
+        val windowDimensions = LocalWindowDimensions.current
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .adaptiveHorizontalSafePadding(includeRailClearance = false)
+                .widthIn(max = Dimens.maxSheetWidth)
+                .fillMaxWidth()
+                .heightIn(max = maxHeight)
+                .graphicsLayer {
+                    translationY = totalOffsetY
+                }
+                .onGloballyPositioned { coordinates ->
+                    sheetHeightPx = coordinates.size.height.toFloat()
+                }
+                .draggable(
+                    state = rememberDraggableState { delta ->
+                        if (delta > 0 || dragOffsetY > 0) {
+                            dragOffsetY = (dragOffsetY + delta).coerceAtLeast(0f)
+                        }
+                    },
+                    orientation = Orientation.Vertical,
+                    onDragStopped = {
+                        if (sheetHeightPx > 0 && dragOffsetY > sheetHeightPx * 0.30f) {
+                            dismissWithAnim()
+                        } else {
+                            coroutineScope.launch {
+                                Animatable(dragOffsetY).animateTo(
+                                    targetValue = 0f,
+                                    animationSpec = spring(
+                                        dampingRatio = Spring.DampingRatioLowBouncy,
+                                        stiffness = Spring.StiffnessMedium
+                                    )
+                                ) {
+                                    dragOffsetY = value
+                                }
+                            }
+                        }
+                    }
+                )
+                .cinemoGlassCard(
+                    shape = LongPressSheetShape,
+                    hazeState = LocalLongPressHazeState.current,
+                    isAmoled = isAmoled,
+                    useSpecularBrush = true
+                )
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .navigationBarsPadding()
+                    .padding(bottom = Dimens.spacing16)
+            ) {
+                // Drag handle
+                SheetDragHandle(modifier = Modifier.align(Alignment.CenterHorizontally))
+
+                // 1. 16:9 Video Card, inset 12 dp from sides, 16 dp corners
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = Dimens.spacing12)
+                        .heightIn(max = if (windowDimensions.isCompactHeight) 180.dp else 320.dp)
+                        .aspectRatio(16f / 9f)
+                        .clip(ShapeCard)
+                        .border(
+                            width = Dimens.HairlineWidth,
+                            color = CinemoGlassTokens.HairlineBorder,
+                            shape = ShapeCard
+                        )
+                        .background(LongPressPlaceholder)
+                ) {
+                    val backdropUrl = item.backdropUrl ?: item.posterUrl
+
+                    // Backdrop image as base / fallback
+                    AppAsyncImage(
+                        model = backdropUrl,
+                        contentDescription = item.title,
+                        contentScale = ContentScale.Crop,
+                        alignment = Alignment.TopCenter,
+                        titleForFallback = item.title,
+                        modifier = Modifier.fillMaxSize()
+                    )
+
+                    // 40 dp top gradient scrim so controls and handle stay visible (Rule 1.3)
+                    // Active clean trailer player if available
+                    if (hasTrailer && !isVideoStopped && resolvedTrailerUrl != null) {
+                        TrailerPlayerSurface(
+                            trailerUrl = resolvedTrailerUrl!!,
+                            modifier = Modifier.fillMaxSize(),
+                            startMuted = isMuted,
+                            autoPlay = true,
+                            onCloseVideo = { isVideoStopped = true }
+                        )
+
+                        // Bottom-left "Trailer" pill
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomStart)
+                                .padding(10.dp)
+                                .clip(ShapeFull)
+                                .background(Color.Black.copy(alpha = 0.55f))
+                                .border(0.5.dp, Color.White.copy(alpha = 0.15f), ShapeFull)
+                                .padding(horizontal = 8.dp, vertical = 3.dp)
+                        ) {
+                            Text(
+                                text = "Trailer",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.White
+                            )
+                        }
+                    } else if (hasTrailer && isVideoStopped) {
+                        ImageTopScrim()
+                        // Play button to manually start trailer
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.Center)
+                                .size(48.dp)
+                                .clip(CircleShape)
+                                .background(Color.Black.copy(alpha = 0.65f))
+                                .border(0.5.dp, Color.White.copy(alpha = 0.20f), CircleShape)
+                                .clickable {
+                                    isVideoStopped = false
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = LucideIcons.Play,
+                                contentDescription = "Play trailer",
+                                tint = Color.White,
+                                modifier = Modifier.size(28.dp)
+                            )
+                        }
+                    } else if (isResolvingTrailer) {
+                        ImageTopScrim()
+                        // Loading indicator while resolving trailer URL
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.Center)
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(Color.Black.copy(alpha = 0.50f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(
+                                color = Color.White,
+                                strokeWidth = 2.dp,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                    } else {
+                        ImageTopScrim()
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // 2. Title & Meta Row under video
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = sanitizeTitle(item.title),
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = LongPressPrimaryText,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+
+                    val genreStr = item.genres.take(2).joinToString(", ").takeIf { it.isNotBlank() }
+                    MetaRow(item = item, extraMeta = genreStr)
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // 3. Row of two equal buttons, 48 dp tall: PrimaryPill and Soft Watchlist Pill
+                val isResume = item.progressPercent > 0
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    PrimaryPill(
+                        label = if (isResume) "Resume" else "Play",
+                        onClick = {
+                            dismissWithAnim()
+                            if (isResume) actions.onResume() else actions.onPlay()
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    // Soft Glass Watchlist Pill
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                            .frostedGlassSurface(
+                                shape = ShapeFull,
+                                hazeState = null,
+                                fallbackColor = LongPressSoftButtonFill
+                            )
+                            .pressable(onClick = actions.onToggleWatchlist)
+                            .padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        WatchlistIcon(inWatchlist = item.inWatchlist)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = if (item.inWatchlist) "In watchlist" else "Watchlist",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = LongPressPrimaryText,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // 4. Bottom row of three text actions: Share, Details, Download (icon + 12 sp label)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TrailerTextAction(
+                        icon = Icons.Rounded.Share,
+                        label = "Share",
+                        onClick = actions.onShare
+                    )
+                    if (actions.onAddToPlaylist != null) {
+                        TrailerTextAction(
+                            icon = Icons.Filled.PlaylistAdd,
+                            label = "Playlist",
+                            onClick = {
+                                dismissWithAnim()
+                                actions.onAddToPlaylist.invoke()
+                            }
+                        )
+                    }
+                    TrailerTextAction(
+                        icon = Icons.Rounded.Info,
+                        label = "Details",
+                        onClick = {
+                            dismissWithAnim()
+                            actions.onOpenDetails()
+                        }
+                    )
+                    TrailerTextAction(
+                        icon = Icons.Rounded.FileDownload,
+                        label = "Download",
+                        onClick = actions.onDownload
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TrailerTextAction(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .defaultMinSize(minWidth = Dimens.minTouchTarget, minHeight = Dimens.minTouchTarget)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onClick
+            )
+            .padding(Dimens.spacing8),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Dimens.spacing4)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = LongPressSecondaryText,
+            modifier = Modifier.size(20.dp)
+        )
+        Text(
+            text = label,
+            fontSize = 12.sp,
+            color = LongPressSecondaryText,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
