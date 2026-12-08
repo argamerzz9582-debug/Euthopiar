@@ -215,8 +215,8 @@ fun PluginManagerScreen(
                             if (isAlreadyInstalled) {
                                 alreadyInstalledAlert = "Plugin Already Installed" to "\"${plugin.name}\" is already installed on your device."
                             } else {
-                                viewModel.installPlugin(plugin) { success ->
-                                    val msg = if (success) "Installed ${plugin.name} successfully" else "Failed to install ${plugin.name}"
+                                viewModel.installPluginDetailed(plugin) { success, error ->
+                                    val msg = if (success) "Installed ${plugin.name} successfully" else error ?: "Failed to install ${plugin.name}"
                                     snackbarController.show(msg)
                                 }
                             }
@@ -240,8 +240,8 @@ fun PluginManagerScreen(
                         installingIds = installingIds,
                         horizontalMargin = windowDimensions.horizontalMargin,
                         onInstall = { plugin ->
-                            viewModel.installPlugin(plugin) { success ->
-                                val msg = if (success) "Installed ${plugin.name} successfully" else "Failed to install ${plugin.name}"
+                            viewModel.installPluginDetailed(plugin) { success, error ->
+                                val msg = if (success) "Installed ${plugin.name} successfully" else error ?: "Failed to install ${plugin.name}"
                                 snackbarController.show(msg)
                             }
                         },
@@ -252,8 +252,11 @@ fun PluginManagerScreen(
                         },
                         onAddRepo = { showAddRepoDialog = true },
                         onInstallAllInRepo = { repoUrl ->
-                            viewModel.installAllInRepo(repoUrl) { count ->
-                                snackbarController.show("Installed $count plugins")
+                            viewModel.installAllInRepoDetailed(repoUrl) { result ->
+                                snackbarController.show(result.fold(
+                                    { count -> "Installed $count plugins" },
+                                    { error -> error.message ?: "Could not install repository scripts." }
+                                ))
                             }
                         }
                     )

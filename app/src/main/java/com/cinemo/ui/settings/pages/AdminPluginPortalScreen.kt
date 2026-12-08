@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -39,13 +40,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.cinemo.app.plugin.GlobalPluginCatalogRepository
 import com.cinemo.app.plugin.GlobalPluginRecord
-import com.cinemo.core.model.PluginManifest
 import com.cinemo.data.sync.supabase.AdminRoleVerifier
 import com.cinemo.data.sync.supabase.AdminVerification
 import com.cinemo.data.sync.supabase.SupabaseSyncManager
 import kotlinx.coroutines.launch
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -59,13 +57,7 @@ fun AdminPluginPortalScreen(onBack: () -> Unit) {
     var verificationMessage by remember { mutableStateOf("Verifying access…") }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
-    var id by remember { mutableStateOf("") }
-    var name by remember { mutableStateOf("") }
-    var description by remember { mutableStateOf("") }
-    var version by remember { mutableStateOf("1") }
-    var siteUrl by remember { mutableStateOf("") }
-    var downloadUrl by remember { mutableStateOf("") }
-    var sha256 by remember { mutableStateOf("") }
+    var manifestUrl by remember { mutableStateOf("") }
 
     val verifyAccess: suspend () -> Unit = {
         when (verifier.verifyRole()) {
@@ -116,8 +108,16 @@ fun AdminPluginPortalScreen(onBack: () -> Unit) {
                 Text(verificationMessage)
                 Spacer(Modifier.height(16.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { scope.launch { verified = null; verifyAccess() } }) { Text("Retry verification") }
-                    Button(onClick = onBack) { Text("Back") }
+                    val actionColors = ButtonDefaults.buttonColors(
+                        containerColor = androidx.compose.ui.graphics.Color.White,
+                        contentColor = androidx.compose.ui.graphics.Color(0xFF0B0B0F),
+                        disabledContainerColor = androidx.compose.ui.graphics.Color(0xFF34343A),
+                        disabledContentColor = androidx.compose.ui.graphics.Color.White
+                    )
+                    Button(colors = actionColors, onClick = { scope.launch { verified = null; verifyAccess() } }) {
+                        Text("Retry verification")
+                    }
+                    Button(colors = actionColors, onClick = onBack) { Text("Back") }
                 }
             }
             true -> LazyColumn(
@@ -125,64 +125,56 @@ fun AdminPluginPortalScreen(onBack: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 item {
-                    Text("Publish or manage plugins for all Cinemo users. Supabase RLS remains the final authorization boundary.", Modifier.padding(top = 12.dp))
+                    Text("Paste the same Cinemo plugin repository manifest (.json) you add in Plugins & Add-ons, or a direct HTTPS plugin script (.js) URL. Cinemo checks each script and creates its SHA-256 automatically.", Modifier.padding(top = 12.dp))
                     Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(id, { id = it }, Modifier.fillMaxWidth(), label = { Text("Plugin ID") }, singleLine = true)
-                    OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text("Name") }, singleLine = true)
-                    OutlinedTextField(description, { description = it }, Modifier.fillMaxWidth(), label = { Text("Description") })
-                    OutlinedTextField(version, { version = it }, Modifier.fillMaxWidth(), label = { Text("Version number") }, singleLine = true)
-                    OutlinedTextField(siteUrl, { siteUrl = it }, Modifier.fillMaxWidth(), label = { Text("Website / repository URL") }, singleLine = true)
-                    OutlinedTextField(downloadUrl, { downloadUrl = it }, Modifier.fillMaxWidth(), label = { Text("Plugin JavaScript HTTPS download URL") }, singleLine = true)
-                    OutlinedTextField(sha256, { sha256 = it }, Modifier.fillMaxWidth(), label = { Text("Reviewed artifact SHA-256 (64 hex characters)") }, singleLine = true)
+                    OutlinedTextField(
+                        value = manifestUrl,
+                        onValueChange = { manifestUrl = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Manifest URL (.json) or plugin URL (.js)") },
+                        placeholder = { Text("https://example.com/manifest.json") },
+                        singleLine = true,
+                        enabled = !busy
+                    )
                     Spacer(Modifier.height(8.dp))
-                    Button(enabled = !busy, onClick = {
-                        scope.launch {
-                            busy = true
-                            message = null
-                            val pluginVersion = version.toIntOrNull()
-                            val safeId = id.trim()
-                            val plugin = if (pluginVersion != null && safeId.isNotBlank() && downloadUrl.startsWith("https://") && sha256.trim().matches(Regex("[0-9a-fA-F]{64}"))) {
-                                PluginManifest(
-                                    id = safeId,
-                                    name = name.trim(),
-                                    version = pluginVersion,
-                                    versionName = version.trim(),
-                                    author = "Cinemo Admin",
-                                    siteUrl = siteUrl.trim(),
-                                    description = description.trim(),
-                                    className = "js:$safeId",
-                                    downloadUrl = downloadUrl.trim(),
-                                    sha256 = sha256.trim().lowercase(),
-                                    isEnabled = true
+                    Button(
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = androidx.compose.ui.graphics.Color.White,
+                            contentColor = androidx.compose.ui.graphics.Color(0xFF0B0B0F),
+                            disabledContainerColor = androidx.compose.ui.graphics.Color(0xFF34343A),
+                            disabledContentColor = androidx.compose.ui.graphics.Color.White
+                        ),
+                        enabled = !busy && manifestUrl.isNotBlank(),
+                        onClick = {
+                            scope.launch {
+                                busy = true
+                                message = null
+                                val result = repository.publishRepositoryManifest(manifestUrl)
+                                message = result.fold(
+                                    { count -> "Published $count plugin${if (count == 1) "" else "s"} to the global catalog." },
+                                    { it.message ?: "Import failed." }
                                 )
-                            } else null
-                            val result = if (plugin == null) {
-                                Result.failure(IllegalArgumentException("Use a valid ID, integer version, HTTPS download URL, and 64-character SHA-256."))
-                            } else {
-                                val manifest = Json.parseToJsonElement(Json.encodeToString(plugin))
-                                repository.upsert(
-                                    GlobalPluginRecord(
-                                        id = plugin.id,
-                                        name = plugin.name,
-                                        description = plugin.description,
-                                        version = plugin.versionName,
-                                        manifest = manifest,
-                                        enabled = true
-                                    )
-                                )
+                                if (result.isSuccess) manifestUrl = ""
+                                busy = false
                             }
-                            message = result.fold({ "Published ${plugin?.name}." }, { it.message ?: "Publish failed." })
-                            if (result.isSuccess) {
-                                id = ""; name = ""; description = ""; version = "1"; siteUrl = ""; downloadUrl = ""; sha256 = ""
-                            }
-                            busy = false
                         }
-                    }) { Text(if (busy) "Saving…" else "Publish / update plugin") }
+                    ) {
+                        if (busy) CircularProgressIndicator()
+                        else Text("Import & publish")
+                    }
                     message?.let { Text(it, Modifier.padding(top = 8.dp)) }
                     Spacer(Modifier.height(12.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("Catalog records (${records.size})", style = MaterialTheme.typography.titleLarge)
-                        Button(enabled = !busy, onClick = {
+                        Button(
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = androidx.compose.ui.graphics.Color.White,
+                                contentColor = androidx.compose.ui.graphics.Color(0xFF0B0B0F),
+                                disabledContainerColor = androidx.compose.ui.graphics.Color(0xFF34343A),
+                                disabledContentColor = androidx.compose.ui.graphics.Color.White
+                            ),
+                            enabled = !busy,
+                            onClick = {
                             scope.launch {
                                 busy = true
                                 message = repository.refresh().fold({ "Catalog refreshed." }, { it.message ?: "Refresh failed." })

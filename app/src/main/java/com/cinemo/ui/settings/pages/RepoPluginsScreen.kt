@@ -275,9 +275,12 @@ fun RepoPluginsScreen(
                             .pluginsPressable(scaleDown = 0.98f) {
                                 try { haptic.performHapticFeedback(HapticFeedbackType.LongPress) } catch (_: Exception) {}
                                 isInstallingAll = true
-                                viewModel.installAllInRepo(repoUrl) { count ->
+                                viewModel.installAllInRepoDetailed(repoUrl) { result ->
                                     isInstallingAll = false
-                                    toastMessage = "Installed $count scrapers"
+                                    toastMessage = result.fold(
+                                        { count -> "Installed $count scrapers" },
+                                        { error -> error.message ?: "Could not install repository scripts." }
+                                    )
                                 }
                             },
                         contentAlignment = Alignment.Center
@@ -307,9 +310,12 @@ fun RepoPluginsScreen(
                             .pluginsPressable(scaleDown = 0.98f) {
                                 try { haptic.performHapticFeedback(HapticFeedbackType.LongPress) } catch (_: Exception) {}
                                 isInstallingAll = true
-                                viewModel.installAllInRepo(repoUrl) { count ->
+                                viewModel.installAllInRepoDetailed(repoUrl) { result ->
                                     isInstallingAll = false
-                                    toastMessage = "Updated & reinstalled $count scrapers"
+                                    toastMessage = result.fold(
+                                        { count -> "Updated & reinstalled $count scrapers" },
+                                        { error -> error.message ?: "Could not update repository scripts." }
+                                    )
                                 }
                             },
                         contentAlignment = Alignment.Center
@@ -552,8 +558,8 @@ fun RepoPluginsScreen(
                                         alreadyInstalledAlert = "Scraper Already Installed" to "\"${plugin.name}\" (v${plugin.versionName.ifBlank { plugin.version.toString() }}) is already installed on your device."
                                     } else {
                                         try { haptic.performHapticFeedback(HapticFeedbackType.LongPress) } catch (_: Exception) {}
-                                        viewModel.installPlugin(plugin) { success ->
-                                            toastMessage = if (success) "Installed ${plugin.name}" else "Failed to install ${plugin.name}"
+                                        viewModel.installPluginDetailed(plugin) { success, error ->
+                                            toastMessage = if (success) "Installed ${plugin.name}" else error ?: "Failed to install ${plugin.name}"
                                         }
                                     }
                                 },
@@ -597,8 +603,8 @@ fun RepoPluginsScreen(
             onTest = { viewModel.testPlugin(plugin) },
             onInstall = {
                 try { haptic.performHapticFeedback(HapticFeedbackType.LongPress) } catch (_: Exception) {}
-                viewModel.installPlugin(plugin) { success ->
-                    toastMessage = if (success) "Installed ${plugin.name}" else "Failed to install"
+                viewModel.installPluginDetailed(plugin) { success, error ->
+                    toastMessage = if (success) "Installed ${plugin.name}" else error ?: "Failed to install ${plugin.name}"
                 }
             },
             onUninstall = {

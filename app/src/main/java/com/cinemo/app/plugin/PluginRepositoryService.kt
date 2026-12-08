@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
+import java.net.URI
 import java.security.MessageDigest
 
 internal fun isSha256Match(expectedHash: String?, content: String): Boolean {
@@ -62,18 +63,20 @@ class PluginRepositoryService(
     /**
      * Downloads and installs all plugins from a specific repository manifest URL.
      */
-    suspend fun installAllFromRepo(repoUrl: String): Int = withContext(Dispatchers.IO) {
-        if (!canMutatePlugins()) return@withContext -1
+    suspend fun installAllFromRepo(repoUrl: String): Int =
+        installAllFromRepoDetailed(repoUrl).getOrElse { -1 }
+
+    suspend fun installAllFromRepoDetailed(repoUrl: String): Result<Int> = withContext(Dispatchers.IO) {
+        if (!canMutatePlugins()) {
+            return@withContext Result.failure(SecurityException("Only verified Cinemo admins can install plugins."))
+        }
         try {
-            val res = storage.addRepository(repoUrl)
-            if (res.isSuccess) {
-                res.getOrThrow().scrapers.size
-            } else {
-                -1
+            storage.addRepository(repoUrl).map { installedManifest ->
+                installedManifest.scrapers.size
             }
         } catch (e: Exception) {
             android.util.Log.e("PluginRepositoryService", "Failed to install all from repo $repoUrl", e)
-            -1
+            Result.failure(e)
         }
     }
 
@@ -138,44 +141,64 @@ class PluginRepositoryService(
         getDefaultRepository()
     }
 
-    /**
-     * Downloads and installs a provider plugin from a repository manifest.
-     */
-    suspend fun downloadAndInstallPlugin(manifest: PluginManifest): Boolean = withContext(Dispatchers.IO) {
-        if (!canMutatePlugins()) return@withContext false
+    /** Strict variant for admin publishing: never turn an invalid URL into an empty default repo. */
+    suspend fun fetchRepositoryStrict(url: String): PluginRepositoryIndex = withContext(Dispatchers.IO) {
+        require(url.startsWith("https://", ignoreCase = true)) { "Repository manifest must use HTTPS." }
+        val repo = storage.fetchRepositoryManifest(url).getOrElse { throw it }
+        PluginRepositoryIndex(
+            name = repo.name,
+            description = repo.description ?: "",
+            manifestVersion = 1,
+            plugins = repo.scrapers.map { it.toPluginManifest(url) }
+        )
+    }
+
+    /** Downloads and installs a provider script, retaining the underlying failure for the UI. */
+    suspend fun downloadAndInstallPluginDetailed(manifest: PluginManifest): Result<Unit> = withContext(Dispatchers.IO) {
+        if (!canMutatePlugins()) {
+            return@withContext Result.failure(SecurityException("Only verified Cinemo admins can install plugins."))
+        }
         try {
-            var dlUrl = manifest.downloadUrl
-            if (!dlUrl.isNullOrBlank() && !dlUrl.startsWith("http") && manifest.siteUrl.isNotBlank()) {
-                val baseUrl = manifest.siteUrl.substringBeforeLast("/") + "/"
-                dlUrl = baseUrl + dlUrl
-            } else if (dlUrl.isNullOrBlank() && manifest.siteUrl.isNotBlank()) {
-                val baseUrl = manifest.siteUrl.substringBeforeLast("/") + "/"
-                dlUrl = baseUrl + manifest.id + ".js"
+            val configuredUrl = manifest.downloadUrl?.trim().orEmpty()
+            val url = when {
+                configuredUrl.startsWith("https://", ignoreCase = true) || configuredUrl.startsWith("http://", ignoreCase = true) -> configuredUrl
+                manifest.siteUrl.isNotBlank() -> URI(manifest.siteUrl).resolve(configuredUrl.ifBlank { "${manifest.id}.js" }).toString()
+                else -> error("${manifest.name} has no script download URL.")
             }
-            if (!dlUrl.isNullOrBlank()) {
-                val noCacheHeaders = mapOf("Cache-Control" to "no-cache, no-store, must-revalidate", "Pragma" to "no-cache")
-                val res = com.cinemo.core.js.network.httpRequestRaw("GET", dlUrl, noCacheHeaders, "", followRedirects = true)
-                if (res.status in 200..299 && res.body.isNotBlank() && com.cinemo.core.js.isValidJsPluginCode(res.body)) {
-                    storage.installScraper(
-                        id = manifest.id,
-                        name = manifest.name,
-                        version = manifest.versionName,
-                        repositoryUrl = manifest.siteUrl,
-                        description = manifest.description,
-                        filename = manifest.downloadUrl ?: "${manifest.id}.js",
-                        supportedTypes = manifest.supportedTypes,
-                        logo = manifest.iconUrl,
-                        code = res.body
-                    )
-                    return@withContext true
-                }
+            require(url.startsWith("https://", ignoreCase = true) || url.startsWith("http://", ignoreCase = true)) {
+                "${manifest.name} has an invalid script URL."
             }
-            false
+            val noCacheHeaders = mapOf("Cache-Control" to "no-cache, no-store, must-revalidate", "Pragma" to "no-cache")
+            val response = com.cinemo.core.js.network.httpRequestRaw("GET", url, noCacheHeaders, "", followRedirects = true)
+            if (url.startsWith("https://", ignoreCase = true) && !response.url.startsWith("https://", ignoreCase = true)) {
+                error("${manifest.name} redirected to an insecure HTTP URL.")
+            }
+            if (response.status !in 200..299) {
+                error("Could not download ${manifest.name} (HTTP ${response.status}).")
+            }
+            if (response.body.isBlank() || !com.cinemo.core.js.isValidJsPluginCode(response.body)) {
+                error("The downloaded file for ${manifest.name} is empty or not a valid plugin script.")
+            }
+            storage.installScraper(
+                id = manifest.id,
+                name = manifest.name,
+                version = manifest.versionName,
+                repositoryUrl = manifest.siteUrl,
+                description = manifest.description,
+                filename = url,
+                supportedTypes = manifest.supportedTypes,
+                logo = manifest.iconUrl,
+                code = response.body
+            )
+            Result.success(Unit)
         } catch (e: Exception) {
             android.util.Log.e("PluginRepositoryService", "Error installing plugin ${manifest.id}: ${e.message}", e)
-            false
+            Result.failure(e)
         }
     }
+
+    suspend fun downloadAndInstallPlugin(manifest: PluginManifest): Boolean =
+        downloadAndInstallPluginDetailed(manifest).isSuccess
 
     /**
      * Installs a local JavaScript scraper (.js) selected by the user via file picker.

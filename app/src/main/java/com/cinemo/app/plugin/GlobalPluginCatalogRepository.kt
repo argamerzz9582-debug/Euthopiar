@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.Log
 import com.cinemo.core.BuildConfig
 import com.cinemo.core.model.PluginManifest
+import com.cinemo.core.js.isValidJsPluginCode
+import com.cinemo.core.js.network.httpRequestRaw
 import com.cinemo.data.sync.supabase.SupabaseSyncManager
 import com.cinemo.data.sync.supabase.AdminRoleVerifier
 import kotlinx.coroutines.CoroutineScope
@@ -31,7 +33,9 @@ import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
 import okio.ByteString
+import java.net.URI
 import java.net.URLEncoder
+import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
@@ -131,6 +135,88 @@ class GlobalPluginCatalogRepository private constructor(context: Context) {
             }
             refresh().getOrThrow()
             Unit
+        }
+    }
+
+    /** Import the same repository manifest used by Plugins & Add-ons and publish its public JS plugins. */
+    suspend fun publishRepositoryManifest(manifestUrl: String): Result<Int> = withContext(Dispatchers.IO) {
+        if (!adminVerifier.isAdmin()) {
+            return@withContext Result.failure(SecurityException("Admin role could not be verified by Supabase."))
+        }
+        runCatching {
+            val url = manifestUrl.trim()
+            require(url.startsWith("https://", ignoreCase = true)) { "Use an HTTPS plugin manifest URL." }
+            val parsedUrl = URI(url)
+            val sourcePlugins = if (parsedUrl.path.orEmpty().endsWith(".js", ignoreCase = true)) {
+                val id = parsedUrl.path.orEmpty().substringAfterLast('/').substringBeforeLast('.')
+                    .replace(Regex("[^A-Za-z0-9_-]"), "_").lowercase()
+                require(id.isNotBlank()) { "Could not derive a plugin ID from this JavaScript URL." }
+                listOf(
+                    PluginManifest(
+                        id = id,
+                        name = id.replace('-', ' ').replace('_', ' ').replaceFirstChar { it.uppercase() },
+                        version = 1,
+                        versionName = "1",
+                        author = "Imported plugin",
+                        siteUrl = parsedUrl.resolve(".").toString(),
+                        description = "Imported from a JavaScript plugin URL.",
+                        className = "js:$id",
+                        downloadUrl = url
+                    )
+                )
+            } else {
+                PluginRepositoryService.getInstance(appContext).fetchRepositoryStrict(url).plugins
+            }.filterNot { it.isAdultPlugin }
+
+            require(sourcePlugins.isNotEmpty()) { "No public plugins found in this manifest." }
+            require(sourcePlugins.size <= 50) { "Import one manifest with no more than 50 public plugins at a time." }
+            require(sourcePlugins.map { it.id }.distinct().size == sourcePlugins.size) {
+                "The manifest contains duplicate plugin IDs. Fix the manifest and retry."
+            }
+
+            val prepared = sourcePlugins.map { source ->
+                require(source.id.matches(Regex("[A-Za-z0-9_-]{1,100}"))) { "Invalid plugin ID: ${source.id}" }
+                require(source.name.isNotBlank() && source.name.length <= 160) { "Invalid plugin name for ${source.id}." }
+                val base = URI(source.siteUrl.takeIf { it.isNotBlank() } ?: url).resolve(".")
+                val relativeUrl = source.downloadUrl?.trim().takeUnless { it.isNullOrBlank() } ?: "${source.id}.js"
+                val downloadUrl = base.resolve(relativeUrl).normalize().toString()
+                require(downloadUrl.startsWith("https://", ignoreCase = true)) {
+                    "${source.name} must use an HTTPS JavaScript download URL."
+                }
+                val response = httpRequestRaw(
+                    "GET", downloadUrl,
+                    mapOf("Cache-Control" to "no-cache, no-store, must-revalidate", "Pragma" to "no-cache"),
+                    "", followRedirects = true
+                )
+                require(response.url.startsWith("https://", ignoreCase = true)) {
+                    "${source.name} redirected away from HTTPS."
+                }
+                require(response.status in 200..299 && response.body.isNotBlank() && isValidJsPluginCode(response.body)) {
+                    "Could not fetch a valid JavaScript plugin for ${source.name}."
+                }
+                val hash = MessageDigest.getInstance("SHA-256")
+                    .digest(response.body.toByteArray(Charsets.UTF_8))
+                    .joinToString("") { "%02x".format(it.toInt() and 0xff) }
+                val publishedManifest = source.copy(
+                    siteUrl = source.siteUrl.ifBlank { base.toString() },
+                    versionName = source.versionName.ifBlank { source.version.toString() },
+                    downloadUrl = downloadUrl,
+                    sha256 = hash,
+                    isEnabled = true
+                )
+                GlobalPluginRecord(
+                    id = publishedManifest.id,
+                    name = publishedManifest.name,
+                    description = publishedManifest.description,
+                    version = publishedManifest.versionName,
+                    manifest = json.parseToJsonElement(json.encodeToString(publishedManifest)),
+                    enabled = true
+                )
+            }
+
+            // Fetch and validate all scripts before publishing any catalog row.
+            prepared.forEach { upsert(it).getOrThrow() }
+            prepared.size
         }
     }
 

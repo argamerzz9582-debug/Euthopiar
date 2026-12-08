@@ -320,16 +320,20 @@ class PluginManagerViewModel(
     }
 
     fun installPlugin(manifest: PluginManifest, onComplete: (Boolean) -> Unit) {
+        installPluginDetailed(manifest) { success, _ -> onComplete(success) }
+    }
+
+    fun installPluginDetailed(manifest: PluginManifest, onComplete: (Boolean, String?) -> Unit) {
         viewModelScope.launch {
             _installingPluginIds.value = _installingPluginIds.value + manifest.id
-            val success = pluginService.downloadAndInstallPlugin(manifest)
-            _installingPluginIds.value = _installingPluginIds.value - manifest.id
-
-            if (success) {
-                loadPlugins()
+            val result = try {
+                pluginService.downloadAndInstallPluginDetailed(manifest)
+            } finally {
+                _installingPluginIds.value = _installingPluginIds.value - manifest.id
             }
+            if (result.isSuccess) loadPlugins()
             withContext(Dispatchers.Main) {
-                onComplete(success)
+                onComplete(result.isSuccess, result.exceptionOrNull()?.message)
             }
         }
     }
@@ -377,18 +381,20 @@ class PluginManagerViewModel(
             }
 
             try {
-                val count = pluginService.installAllFromRepo(trimmed)
-                if (count >= 0) {
+                val installResult = pluginService.installAllFromRepoDetailed(trimmed)
+                if (installResult.isSuccess) {
+                    val count = installResult.getOrThrow()
                     preferencesRepository.addRepositoryUrl(trimmed)
                     preferencesRepository.removePendingDeletedAddonUrl(trimmed)
                     loadPlugins()
                     SupabaseSyncManager.getInstance(getApplication()).scheduleSync()
                     withContext(Dispatchers.Main) {
-                        onResult(true, "Installed $count plugins from repository")
+                        onResult(true, "Installed $count plugin${if (count == 1) "" else "s"} from repository")
                     }
                 } else {
+                    val reason = installResult.exceptionOrNull()?.message ?: "Failed to load repository."
                     withContext(Dispatchers.Main) {
-                        onResult(false, "Failed to load repository")
+                        onResult(false, reason)
                     }
                 }
             } catch (e: Exception) {
@@ -401,22 +407,23 @@ class PluginManagerViewModel(
     }
 
     fun installAllInRepo(repoUrl: String, onResult: (Int) -> Unit) {
+        installAllInRepoDetailed(repoUrl) { result -> onResult(result.getOrElse { -1 }) }
+    }
+
+    fun installAllInRepoDetailed(repoUrl: String, onResult: (Result<Int>) -> Unit) {
         viewModelScope.launch {
             _isRefreshing.value = true
-            try {
-                val count = pluginService.installAllFromRepo(repoUrl)
-                loadPlugins()
-                withContext(Dispatchers.Main) {
-                    onResult(count)
+            val result = try {
+                pluginService.installAllFromRepoDetailed(repoUrl).also {
+                    if (it.isSuccess) loadPlugins()
                 }
             } catch (e: Exception) {
                 android.util.Log.e("PluginManagerViewModel", "Failed to install all plugins from repo: $repoUrl", e)
-                withContext(Dispatchers.Main) {
-                    onResult(0)
-                }
+                Result.failure(e)
             } finally {
                 _isRefreshing.value = false
             }
+            withContext(Dispatchers.Main) { onResult(result) }
         }
     }
 

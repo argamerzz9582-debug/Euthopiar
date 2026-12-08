@@ -147,29 +147,47 @@ class JsPluginStorage(private val context: Context) {
         if (manifestResult.isFailure) return@withContext manifestResult
 
         val manifest = manifestResult.getOrThrow()
-        val baseUrl = manifestUrl.substringBeforeLast("/") + "/"
         val repoId = computeCanonicalRepoId(manifestUrl)
 
         val distinctScrapers = manifest.scrapers.distinctBy { it.id.lowercase().trim() }
+        if (distinctScrapers.isEmpty()) {
+            return@withContext Result.failure(IllegalStateException("This repository manifest does not contain any plugins."))
+        }
         val downloadedScrapers = coroutineScope {
             distinctScrapers.map { scraperMeta ->
                 async(Dispatchers.IO) {
-                    val scriptUrl = if (scraperMeta.filename.startsWith("http")) {
-                        scraperMeta.filename
-                    } else {
-                        baseUrl + scraperMeta.filename
-                    }
+                    val scriptUrl = runCatching {
+                        resolveRepositoryScriptUrl(manifestUrl, scraperMeta.filename)
+                    }.getOrElse { "" }
 
                     try {
+                        require(scriptUrl.startsWith("http://", ignoreCase = true) || scriptUrl.startsWith("https://", ignoreCase = true)) {
+                            "Plugin URL must use HTTP or HTTPS."
+                        }
                         val scriptResponse = httpRequestRaw("GET", scriptUrl, noCacheHeaders, "", followRedirects = true)
                         if (scriptResponse.status in 200..299 && scriptResponse.body.isNotBlank() && isValidJsPluginCode(scriptResponse.body)) {
                             Pair(scraperMeta, scriptResponse.body)
-                        } else null
+                        } else {
+                            android.util.Log.w("JsPluginStorage", "Plugin download failed for ${scraperMeta.name}: HTTP ${scriptResponse.status} ($scriptUrl)")
+                            null
+                        }
                     } catch (e: Exception) {
+                        android.util.Log.w("JsPluginStorage", "Plugin download failed for ${scraperMeta.name} ($scriptUrl): ${e.message}")
                         null
                     }
                 }
             }.awaitAll().filterNotNull()
+        }
+        if (downloadedScrapers.isEmpty()) {
+            return@withContext Result.failure(
+                IllegalStateException("Could not download any plugin scripts (${distinctScrapers.size} listed). Check the manifest's filenames and network access, then retry.")
+            )
+        }
+        if (downloadedScrapers.size < distinctScrapers.size) {
+            android.util.Log.w(
+                "JsPluginStorage",
+                "Installed ${downloadedScrapers.size}/${distinctScrapers.size} scripts from $manifestUrl"
+            )
         }
 
         mutex.withLock {
@@ -225,7 +243,7 @@ class JsPluginStorage(private val context: Context) {
                 com.cinemo.core.registry.PluginRegistry.Default.setPluginEnabled(scraper.name, scraper.enabled)
             }
         }
-        manifestResult
+        Result.success(manifest.copy(scrapers = downloadedScrapers.map { it.first }))
     }
 
     suspend fun removeRepository(manifestUrl: String) = withContext(Dispatchers.IO) {
