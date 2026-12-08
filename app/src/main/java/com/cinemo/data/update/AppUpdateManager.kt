@@ -23,6 +23,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -30,9 +31,9 @@ import java.util.Locale
 
 object AppUpdateConfig {
     const val GITHUB_OWNER = "argamerzz9582-debug"
-    const val GITHUB_REPO = "Cinemo"
+    const val GITHUB_REPO = "Euthopiar"
     const val GITHUB_FALLBACK_OWNER = "TheARCreactorGUY"
-    const val GITHUB_REPO_FALLBACK = "Cinemo"
+    const val GITHUB_REPO_FALLBACK = "Euthopiar"
     const val GITHUB_REPO_URL = "https://github.com/$GITHUB_OWNER/$GITHUB_REPO"
     const val GITHUB_RELEASES_URL = "$GITHUB_REPO_URL/releases"
     const val GITHUB_LATEST_API_URL = "https://api.github.com/repos/$GITHUB_OWNER/$GITHUB_REPO/releases/latest"
@@ -132,6 +133,7 @@ class AppUpdateManager private constructor(private val context: Context) {
                 val client = DohDns.sharedBaseClient
 
                 var releaseJson: JSONObject? = null
+                var lastApiError: String? = null
 
                 if (!includePrereleases) {
                     val request = Request.Builder()
@@ -145,6 +147,9 @@ class AppUpdateManager private constructor(private val context: Context) {
                             val body = response.body?.string()
                             if (!body.isNullOrBlank()) {
                                 releaseJson = JSONObject(body)
+                                lastApiError = null
+                            } else {
+                                lastApiError = "GitHub returned an empty release response."
                             }
                         } else if (response.code == 404) {
                             // Fallback to legacy repo if rename hasn't fully propagated
@@ -158,9 +163,15 @@ class AppUpdateManager private constructor(private val context: Context) {
                                     val fbBody = fbResponse.body?.string()
                                     if (!fbBody.isNullOrBlank()) {
                                         releaseJson = JSONObject(fbBody)
+                                    } else {
+                                        lastApiError = "GitHub returned an empty release response."
                                     }
+                                } else {
+                                    lastApiError = "GitHub update check failed (HTTP ${fbResponse.code})."
                                 }
                             }
+                        } else {
+                            lastApiError = "GitHub update check failed (HTTP ${response.code})."
                         }
                     }
                 }
@@ -175,6 +186,7 @@ class AppUpdateManager private constructor(private val context: Context) {
 
                     client.newCall(request).execute().use { response ->
                         if (response.isSuccessful) {
+                            lastApiError = null
                             val body = response.body?.string()
                             if (!body.isNullOrBlank()) {
                                 val array = JSONArray(body)
@@ -187,6 +199,8 @@ class AppUpdateManager private constructor(private val context: Context) {
                                         break
                                     }
                                 }
+                            } else {
+                                lastApiError = "GitHub returned an empty releases response."
                             }
                         } else if (response.code == 404) {
                             val fallbackReq = Request.Builder()
@@ -208,11 +222,21 @@ class AppUpdateManager private constructor(private val context: Context) {
                                                 break
                                             }
                                         }
+                                    } else {
+                                        lastApiError = "GitHub returned an empty fallback releases response."
                                     }
+                                } else {
+                                    lastApiError = "GitHub update check failed (HTTP ${fbResponse.code})."
                                 }
                             }
+                        } else {
+                            lastApiError = "GitHub update check failed (HTTP ${response.code})."
                         }
                     }
+                }
+
+                if (releaseJson == null && lastApiError != null) {
+                    throw IOException(lastApiError)
                 }
 
                 preferencesRepository.setLastUpdateCheckTimestamp(System.currentTimeMillis())
@@ -229,11 +253,10 @@ class AppUpdateManager private constructor(private val context: Context) {
                     _updateState.value = UpdateCheckState.UpToDate(currentVersion, release)
                 }
             } catch (e: Exception) {
-                if (forceManual) {
-                    _updateState.value = UpdateCheckState.Error(e.message ?: "Failed to check for updates")
-                } else {
-                    _updateState.value = UpdateCheckState.UpToDate(currentVersion, null)
-                }
+                val prefix = if (forceManual) "Update check failed" else "Automatic update check failed"
+                _updateState.value = UpdateCheckState.Error(
+                    e.message?.takeIf { it.isNotBlank() }?.let { "$prefix: $it" } ?: prefix
+                )
             }
         }
     }
