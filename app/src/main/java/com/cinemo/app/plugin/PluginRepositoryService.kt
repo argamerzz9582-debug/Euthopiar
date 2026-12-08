@@ -138,6 +138,18 @@ class PluginRepositoryService(
         getDefaultRepository()
     }
 
+    /** Strict variant for admin publishing: never turn an invalid URL into an empty default repo. */
+    suspend fun fetchRepositoryStrict(url: String): PluginRepositoryIndex = withContext(Dispatchers.IO) {
+        require(url.startsWith("https://", ignoreCase = true)) { "Repository manifest must use HTTPS." }
+        val repo = storage.fetchRepositoryManifest(url).getOrElse { throw it }
+        PluginRepositoryIndex(
+            name = repo.name,
+            description = repo.description ?: "",
+            manifestVersion = 1,
+            plugins = repo.scrapers.map { it.toPluginManifest(url) }
+        )
+    }
+
     /**
      * Downloads and installs a provider plugin from a repository manifest.
      */
