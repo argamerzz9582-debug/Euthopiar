@@ -46,7 +46,6 @@ import com.cinemo.data.sync.supabase.SupabaseSyncManager
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.parseToJsonElement
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
