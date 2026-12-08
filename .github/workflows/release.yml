@@ -29,8 +29,10 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Gradle Cache
+      - name: Setup Gradle (cache disabled while GitHub cache service is failing)
         uses: gradle/actions/setup-gradle@v3
+        with:
+          cache-disabled: true
 
       - name: Grant Execute Permission for Gradlew
         run: chmod +x gradlew
@@ -107,8 +109,10 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Gradle Cache
+      - name: Setup Gradle (cache disabled while GitHub cache service is failing)
         uses: gradle/actions/setup-gradle@v3
+        with:
+          cache-disabled: true
 
       - name: Grant Execute Permission for Gradlew
         run: chmod +x gradlew
