@@ -4,7 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.cinemo.core.BuildConfig
 import com.cinemo.core.model.PluginManifest
-import com.cinemo.core.sync.supabase.SupabaseSyncManager
+import com.cinemo.data.sync.supabase.SupabaseSyncManager
 import com.cinemo.data.sync.supabase.AdminRoleVerifier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
