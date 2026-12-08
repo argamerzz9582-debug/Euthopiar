@@ -626,14 +626,14 @@ fun PluginsInstallButton(
     val isBusy = state == InstallButtonState.BUSY
 
     val bg = when (state) {
-        InstallButtonState.READY -> Color.White
-        InstallButtonState.BUSY -> Color.White
-        InstallButtonState.EMPTY -> PluginsGlassTokens.GlassFillDisabled
+        InstallButtonState.READY, InstallButtonState.BUSY -> Color.White
+        // Keep the idle label readable even while the action is unavailable.
+        InstallButtonState.EMPTY -> Color.White.copy(alpha = 0.10f)
     }
 
     val textColor = when (state) {
         InstallButtonState.READY, InstallButtonState.BUSY -> PluginsGlassTokens.TextDark
-        InstallButtonState.EMPTY -> PluginsGlassTokens.TextTertiary
+        InstallButtonState.EMPTY -> PluginsGlassTokens.TextSecondary
     }
 
     Box(
@@ -683,7 +683,7 @@ fun PluginsInstallButton(
                 )
                 Text(
                     text = "Installing...",
-                    style = AppGlassTypography.primaryButton,
+                    style = AppGlassTypography.primaryButton.copy(color = textColor),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

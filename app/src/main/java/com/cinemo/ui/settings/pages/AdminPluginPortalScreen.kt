@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -107,8 +108,16 @@ fun AdminPluginPortalScreen(onBack: () -> Unit) {
                 Text(verificationMessage)
                 Spacer(Modifier.height(16.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { scope.launch { verified = null; verifyAccess() } }) { Text("Retry verification") }
-                    Button(onClick = onBack) { Text("Back") }
+                    val actionColors = ButtonDefaults.buttonColors(
+                        containerColor = androidx.compose.ui.graphics.Color.White,
+                        contentColor = androidx.compose.ui.graphics.Color(0xFF0B0B0F),
+                        disabledContainerColor = androidx.compose.ui.graphics.Color(0xFF34343A),
+                        disabledContentColor = androidx.compose.ui.graphics.Color.White
+                    )
+                    Button(colors = actionColors, onClick = { scope.launch { verified = null; verifyAccess() } }) {
+                        Text("Retry verification")
+                    }
+                    Button(colors = actionColors, onClick = onBack) { Text("Back") }
                 }
             }
             true -> LazyColumn(
@@ -129,6 +138,12 @@ fun AdminPluginPortalScreen(onBack: () -> Unit) {
                     )
                     Spacer(Modifier.height(8.dp))
                     Button(
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = androidx.compose.ui.graphics.Color.White,
+                            contentColor = androidx.compose.ui.graphics.Color(0xFF0B0B0F),
+                            disabledContainerColor = androidx.compose.ui.graphics.Color(0xFF34343A),
+                            disabledContentColor = androidx.compose.ui.graphics.Color.White
+                        ),
                         enabled = !busy && manifestUrl.isNotBlank(),
                         onClick = {
                             scope.launch {
@@ -151,7 +166,15 @@ fun AdminPluginPortalScreen(onBack: () -> Unit) {
                     Spacer(Modifier.height(12.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("Catalog records (${records.size})", style = MaterialTheme.typography.titleLarge)
-                        Button(enabled = !busy, onClick = {
+                        Button(
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = androidx.compose.ui.graphics.Color.White,
+                                contentColor = androidx.compose.ui.graphics.Color(0xFF0B0B0F),
+                                disabledContainerColor = androidx.compose.ui.graphics.Color(0xFF34343A),
+                                disabledContentColor = androidx.compose.ui.graphics.Color.White
+                            ),
+                            enabled = !busy,
+                            onClick = {
                             scope.launch {
                                 busy = true
                                 message = repository.refresh().fold({ "Catalog refreshed." }, { it.message ?: "Refresh failed." })

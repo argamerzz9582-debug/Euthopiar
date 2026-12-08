@@ -18,6 +18,7 @@ import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -166,6 +167,12 @@ fun AdminPanelScreen(
                 }
                 Spacer(Modifier.height(20.dp))
                 Button(
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = androidx.compose.ui.graphics.Color.White,
+                        contentColor = androidx.compose.ui.graphics.Color(0xFF0B0B0F),
+                        disabledContainerColor = androidx.compose.ui.graphics.Color(0xFF34343A),
+                        disabledContentColor = androidx.compose.ui.graphics.Color.White
+                    ),
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !isLoading && email.contains('@') && password.length >= 6,
                     onClick = {

@@ -7,6 +7,7 @@ import com.cinemo.core.model.StreamSource
 import com.cinemo.core.model.SubtitleTrack
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import java.net.URI
 
 @Serializable
 data class JsRepoManifest(
@@ -16,6 +17,10 @@ data class JsRepoManifest(
     val author: String? = null,
     val scrapers: List<JsScraperMeta> = emptyList()
 )
+
+/** Resolve a script filename against the manifest URL (including nested and root-relative paths). */
+internal fun resolveRepositoryScriptUrl(manifestUrl: String, filename: String): String =
+    URI(manifestUrl).resolve(filename.trim()).normalize().toString()
 
 @Serializable
 data class JsScraperMeta(
